@@ -6,11 +6,11 @@
 const Model = (() => {
   const VIEW = {front:[0,0], q:[-28,8], q2:[-24,14], q3:[-34,14], side:[-66,5], back:[180,3], top:[0,62], mid:[-8,28], over:[0,60], fore:[-30,24], legs:[-10,16], foot:[-30,22]};
   const RIG = {
-    sAdd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:12, Bsx:2}, b:{Bfl:-22, Bab:16, Bsx:-5}, o:["scap"], tr:["sc",-4,-1,0], two:1},
+    sAdd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:12, Bsx:2}, b:{Bfl:-22, Bab:16, Bsx:-3.4}, o:["scap"], tr:["sc",-4,-1,0], two:1},
     sAbd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:0, Bsx:-2}, b:{Bfl:48, Bsx:6, tx:6}, o:["scap"], tr:["sc",-4,-1,0], two:1},
     sUp:{c:["back",0,130,66], h:["scR","scL"], b:{Bsy:7}, o:["scap","clav"], tr:["sc",0,5,0], two:1},
     sDown:{c:["back",0,130,66], h:["scR","scL"], a:{Bsy:5}, b:{Bsy:-4}, o:["scap","clav"], tr:["sc",0,-6,0], two:1},
-    sURot:{c:["back",8,140,100], h:["scR"], k:["uaR","faR","haR"], b:{Rab:168, Rsu:52}, o:["scap"], tr:["sc",-1,-9,0]},
+    sURot:{c:["back",8,140,100], h:["scR"], k:["uaR","faR","haR"], b:{Rab:155, Rsu:50}, o:["scap"], tr:["sc",-1,-9,0]},
     sDRot:{c:["back",8,140,100], h:["scR"], k:["uaR","faR","haR"], a:{Rab:150, Rsu:48}, b:{Rab:4, Rsu:-10}, o:["scap"], tr:["sc",-1,-9,0]},
     tFlex:{c:["side",8,118,100], h:["chest","waist"], k:["head","neck","pelvis"], b:{px:10, lx:28, tx:34, nx:28, Bfl:52}, tr:["ch",0,24,-6], o:["spine"]},
     tExt:{c:["side",0,122,100], h:["chest","waist"], k:["head","neck"], b:{px:-4, lx:-20, tx:-20, nx:-22}, tr:["ch",0,22,8], o:["spine"]},
@@ -29,10 +29,10 @@ const Model = (() => {
     nExt:{c:["side",-3,148,56], h:["head","neck"], k:["chest"], b:{nx:-50, tx:-5}, tr:["he",0,14,9]},
     nSide:{c:["front",2,148,56], h:["head","neck"], k:[], b:{nz:38}, tr:["he",0,19,4]},
     nRot:{c:["q2",0,148,56], h:["head","neck"], k:[], b:{ny:68}, tr:["he",0,8,12]},
-    aFlex:{c:["side",12,144,128], h:["uaR","faR","haR"], k:["scR"], b:{Rfl:172, tx:-4}, o:["scap"], tr:["fa",0,-22,0]},
-    aExt:{c:["side",-12,120,100], h:["uaR","faR","haR"], k:["scR"], b:{Rfl:-48, Rsx:-3}, o:["scap"], tr:["fa",0,-22,0]},
-    aAdd:{c:["front",4,122,84], h:["uaR","faR","haR"], k:["scR"], a:{Rab:14, Rfl:14}, b:{Rab:-32, Rfl:24}, tr:["fa",0,-22,0]},
-    aAbd:{c:["front",16,144,124], h:["uaR","faR","haR"], k:["scR"], b:{Rab:170}, o:["scap"], tr:["fa",0,-22,0]},
+    aFlex:{c:["side",12,144,128], h:["uaR","faR","haR"], k:["scR"], b:{Rfl:155, tx:-4}, o:["scap"], tr:["fa",0,-22,0]},
+    aExt:{c:["side",-12,120,100], h:["uaR","faR","haR"], k:["scR"], a:{Rfl:100}, b:{Rfl:-42, Rsx:-3}, o:["scap"], tr:["fa",0,-22,0]},
+    aAdd:{c:["front",4,122,84], h:["uaR","faR","haR"], k:["scR"], a:{Rab:105, Rfl:8}, b:{Rab:-22, Rfl:22}, tr:["fa",0,-22,0]},
+    aAbd:{c:["front",16,144,124], h:["uaR","faR","haR"], k:["scR"], b:{Rab:152}, o:["scap"], tr:["fa",0,-22,0]},
     aHF:{c:["top",18,130,96], h:["uaR","faR","haR"], k:["scR"], a:{Rab:88}, b:{Rab:88, Rho:122, Rsx:5}, tr:["fa",0,-22,0]},
     aHE:{c:["top",24,134,100], h:["uaR","faR","haR"], k:["scR"], a:{Rab:88, Rho:70}, b:{Rab:88, Rho:-28, Rsx:-5}, tr:["fa",0,-22,0]},
     aIR:{c:["mid",10,124,66], h:["uaR","faR","haR"], k:["scR"], a:{Rel:90, Rer:10}, b:{Rel:90, Rer:-72}, tr:["fa",0,-24,0]},
@@ -101,6 +101,7 @@ const Model = (() => {
 
   const J = MESH.joints;
   /* 角度 → 骨ごとの動き。背骨は1個ずつ少しずつ曲げる */
+  const isBoth = id => !Object.keys(Object.assign({}, RIG[id].a, RIG[id].b)).some(k => /^[RL]/.test(k));   // 左右が同じように動く
   function frames(P) {
     const g = k => P[k] || 0, F = {};
     F.pe = at(ID, J.pe, all(ry(g("py")), rz(g("pz")), rx(g("px"))));
@@ -117,7 +118,7 @@ const Model = (() => {
     for (const S of ["R", "L"]) {
       const s = S === "R" ? 1 : -1, v = k => g(S + k), up = Math.max(v("ab") - 9, v("fl"), 0), su = P[S + "su"] ?? Math.max(0, (up - 30) / 3);
       const sm = all(rz(su * s), ry(-v("sx") * 2.6 * s));
-      const scap = F["scap" + S] = place(mul(A.m, sm), J["scap" + S], move(A, add(J["scap" + S], [s * v("sx"), v("sy"), Math.max(0, v("sx")) * .5])));
+      const scap = F["scap" + S] = place(mul(A.m, sm), J["scap" + S], move(A, add(J["scap" + S], [s * v("sx"), v("sy"), Math.max(0, v("sx")) * 1.1])));
       const sc = move(A, J["sc" + S]), from = norm(sub(move(A, J["ac" + S]), sc)), to = norm(sub(move(scap, J["ac" + S]), sc));
       const ax = cross(from, to), sin = Math.hypot(...ax), cm = mul(sin > 1e-4 ? around(ax, Math.asin(Math.min(1, sin)) / D) : I, A.m);
       F["clav" + S] = place(cm, J["sc" + S], sc);
@@ -135,17 +136,32 @@ const Model = (() => {
     return F;
   }
 
+  /* 剛体の動き → [回転の四元数 x,y,z,w, 移動をまとめた四元数 x,y,z,w] */
+  function dual(f) {
+    const [a,b,c, d,e,g, h,i,j] = f.m, tr = a + e + j; let x, y, z, w, s;
+    if (tr > 0) { s = 2*Math.sqrt(1+tr); w = s/4; x = (i-g)/s; y = (c-h)/s; z = (d-b)/s; }
+    else if (a > e && a > j) { s = 2*Math.sqrt(1+a-e-j); w = (i-g)/s; x = s/4; y = (b+d)/s; z = (c+h)/s; }
+    else if (e > j) { s = 2*Math.sqrt(1+e-a-j); w = (c-h)/s; x = (b+d)/s; y = s/4; z = (g+i)/s; }
+    else { s = 2*Math.sqrt(1+j-a-e); w = (d-b)/s; x = (c+h)/s; y = (g+i)/s; z = s/4; }
+    const [u, v, q] = f.t;
+    return [x, y, z, w, (u*w + v*z - q*y)/2, (-u*z + v*w + q*x)/2, (u*y - v*x + q*w)/2, (-u*x - v*y - q*z)/2];
+  }
+
   /* ---------- 描画 ---------- */
   const VS = `#version 300 es
-  in vec3 p; in vec3 n; in vec3 w;
-  uniform vec4 uF[210]; uniform mat3 uV; uniform vec3 uC; uniform vec2 uS; uniform float uDrop; uniform float uSq;
+  in vec3 p; in vec3 n; in vec4 bi; in vec4 bw;
+  uniform vec4 uQ[140]; uniform mat3 uV; uniform vec3 uC; uniform vec2 uS; uniform float uDrop; uniform float uSq;
   out vec3 vN; out float vZ;
-  vec3 bone(int k, vec4 q){ return vec3(dot(uF[k*3],q), dot(uF[k*3+1],q), dot(uF[k*3+2],q)); }
+  vec3 turn(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
   void main(){
-    int a = int(w.x+.5), b = int(w.y+.5); float t = w.z/255.;
+    ivec4 k = ivec4(bi+.5); vec4 t = bw/dot(bw, vec4(1.));
     vec3 q = p*.01; q.xz = mix(q.xz, vec2(0.,6.), uSq); q.y -= uDrop;
-    vec3 v = bone(a, vec4(q,1.))*t + bone(b, vec4(q,1.))*(1.-t);
-    vN = uV*(bone(a, vec4(n,0.))*t + bone(b, vec4(n,0.))*(1.-t));
+    // 回転と移動をまとめて混ぜる。大きく回る関節でも筋肉がつぶれない
+    vec4 first = uQ[k[0]*2], r = vec4(0.), d = vec4(0.);
+    for (int i = 0; i < 4; i++) if (t[i] > 0.) { float s = dot(first, uQ[k[i]*2]) < 0. ? -t[i] : t[i]; r += uQ[k[i]*2]*s; d += uQ[k[i]*2+1]*s; }
+    float len = length(r); r /= len; d /= len;
+    vec3 v = turn(r, q) + 2.*(r.w*d.xyz - d.w*r.xyz + cross(r.xyz, d.xyz));
+    vN = uV*turn(r, n);
     vec3 e = uV*(v-uC); vZ = e.z;
     gl_Position = vec4(e.x*uS.x, e.y*uS.y, -e.z/400., 1.);
   }`;
@@ -163,16 +179,23 @@ const Model = (() => {
     o = vec4(c * uColor.a, uColor.a);
   }`;
 
-  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.84,.81,.73], faint:[.80,.79,.76], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92]};
+  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.60,.62,.64], faint:[.86,.83,.74], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92]};
   const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 
+  /* 重みを「骨4つ＋割合4つ」の形にそろえる。元が [骨a, 骨b, aの割合] の部品は2つだけ使う */
+  function weights4(w, count) {
+    if (w.length === count * 8) return w;
+    const o = new Uint8Array(count * 8);
+    for (let i = 0; i < count; i++) o.set([w[i*3], w[i*3+1], 0, 0, w[i*3+2], 255 - w[i*3+2], 0, 0], i*8);
+    return o;
+  }
   function create(cv) {
     const gl = cv.getContext("webgl2", {antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false});
     if (!gl) return null;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
     const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg);
     if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
-    const U = Object.fromEntries(["uF","uV","uC","uS","uDrop","uSq","uColor","uPick","uFlat"].map(k => [k, gl.getUniformLocation(pg, k)]));
+    const U = Object.fromEntries(["uQ","uV","uC","uS","uDrop","uSq","uColor","uPick","uFlat"].map(k => [k, gl.getUniformLocation(pg, k)]));
     const parts = MESH.parts.map(d => {
       const v = new Int16Array(bytes(d.v)), f = new Uint16Array(bytes(d.f)), w = new Uint8Array(bytes(d.w)), n = new Float32Array(v.length), c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
       for (let i = 0; i < f.length; i += 3) {
@@ -183,8 +206,9 @@ const Model = (() => {
       for (let i = 0; i < v.length; i += 3) { const l = Math.hypot(n[i], n[i+1], n[i+2]) || 1; for (let k = 0; k < 3; k++) { n[i+k] /= l; const q = v[i+k]*.01; c[k] += q; lo[k] = Math.min(lo[k], q); hi[k] = Math.max(hi[k], q); } }
       const count = v.length / 3; for (let k = 0; k < 3; k++) c[k] /= count;
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-      const buf = (name, data, type, normed) => { const b = gl.createBuffer(), loc = gl.getAttribLocation(pg, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, type, normed, 0, 0); };
-      buf("p", v, gl.SHORT, false); buf("n", n, gl.FLOAT, false); buf("w", w, gl.UNSIGNED_BYTE, false);
+      const buf = (name, data, type, size = 3, stride = 0, off = 0) => { const b = gl.createBuffer(), loc = gl.getAttribLocation(pg, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, false, stride, off); };
+      const w4 = weights4(w, count);
+      buf("p", v, gl.SHORT); buf("n", n, gl.FLOAT); buf("bi", w4, gl.UNSIGNED_BYTE, 4, 8, 0); buf("bw", w4, gl.UNSIGNED_BYTE, 4, 8, 4);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f, gl.STATIC_DRAW);
       // 左右のある部品は、頂点の重みが付いた骨で動く。中心は代表の骨で動かす
       return {id: d.i, side: d.s, kind: d.k, deep: d.d, vao, len: f.length, c, lo, hi, seg: MESH.segs[w[0]], vol: (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])};
@@ -192,12 +216,12 @@ const Model = (() => {
     gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST);
 
     const cam = {yaw: 0, pit: 0, c: [0, 79, 8], h: 174};
-    const uf = new Float32Array(210 * 4);
+    const uq = new Float32Array(140 * 4);
     let size = [0, 0], scale = 1, F = null;
     function bones(P) {
       F = frames(P);
-      MESH.segs.forEach((k, i) => { const f = F[k] || ID; for (let r = 0; r < 3; r++) uf.set([f.m[r*3], f.m[r*3+1], f.m[r*3+2], f.t[r]], i*12 + r*4); });
-      gl.uniform4fv(U.uF, uf);
+      MESH.segs.forEach((k, i) => uq.set(dual(F[k] || ID), i*8));
+      gl.uniform4fv(U.uQ, uq);
     }
     const viewM = () => mul(rx(cam.pit), ry(cam.yaw));
     function resize() {
@@ -217,15 +241,15 @@ const Model = (() => {
     function look(o) {
       const out = [];
       for (const p of parts) {
-        const muscle = p.kind === "m", mine = o.sel && p.id === o.sel && (!o.side || !p.side || p.side === o.side);
+        const muscle = p.kind === "m", mine = o.sel && p.id === o.sel && (o.both || !o.side || !p.side || p.side === o.side);
         let color = p.kind === "c" ? COL.cart : p.kind === "x" ? COL.ctx : COL.bone;
         if (o.kind === "bones") { if (muscle) continue; }
         else if (muscle) {
           if (o.solo) { if (p.id !== o.sel && p.id !== o.miss) continue; } else if (p.deep !== (o.deep ? 1 : 0)) continue;
           color = COL.muscle;
-        } else color = COL.faint;
+        } else color = p.kind === "x" ? COL.ctx : COL.faint;
         const ni = o.near ? o.near.indexOf(p.id) : -1;
-        if (mine) color = COL.sel; else if (p.id === o.miss) color = COL.near1; else if (ni >= 0 && (!p.side || !o.side || p.side === o.side)) color = COL["near" + Math.min(3, ni + 1)];
+        if (mine) color = COL.sel; else if (p.id === o.miss) color = COL.near1; else if (ni >= 0 && (o.both || !p.side || !o.side || p.side === o.side)) color = COL["near" + Math.min(3, ni + 1)];
         out.push([p, color]);
       }
       return out;
@@ -244,7 +268,7 @@ const Model = (() => {
       }
     }
     /* 押した場所の部位。細い骨でも当たるように、周りも探す */
-    function pick(x, y, o, P) {
+    function pick(x, y, o, P, any) {
       resize(); const list = look(o); const fb = gl.createFramebuffer(), tex = gl.createTexture(), rb = gl.createRenderbuffer(), W = cv.width, H = cv.height;
       gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
@@ -257,10 +281,11 @@ const Model = (() => {
       let best = null, bd = 1e9;
       for (let j = 0; j < 2*R+1; j++) for (let i = 0; i < 2*R+1; i++) {
         const q = (j*(2*R+1) + i)*4, n = px[q] + px[q+1]*256; if (!n) continue;
-        const p = list[n-1][0]; if (p.kind === "x" || p.id === "disk" || (o.kind === "muscles" ? p.kind !== "m" : p.kind === "m")) continue;
-        const d = (i-R)**2 + (j-R)**2; if (d < bd) { bd = d; best = p; }
+        const p = list[n-1][0]; if (p.id === "disk") continue;
+        const main = p.kind !== "x" && (o.kind === "muscles") === (p.kind === "m"); if (!main && !any) continue;
+        const d = (i-R)**2 + (j-R)**2 + (main ? 0 : 1e6); if (d < bd) { bd = d; best = p; }
       }
-      return best && {id: best.id, side: best.side};
+      return best && {id: best.id, side: best.side, kind: best.kind};
     }
     const partsOf = (id, side) => parts.filter(p => p.id === id && (!side || !p.side || p.side === side));
     const posed = (p, FF) => move(FF[p.seg] || ID, p.c);
@@ -278,5 +303,5 @@ const Model = (() => {
     }
     return {cam, draw, pick, project, partsOf, fit, posed, frames: () => F, get scale() { return scale; }};
   }
-  return {create, pose, frames, move, RIG, VIEW, REST};
+  return {create, pose, frames, weights4, isBoth, move, RIG, VIEW, REST};
 })();

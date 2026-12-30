@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
-:root{--bg:#f6f6f4;--fg:#111;--mid:#6b6b68;--line:#dededa;--part:#fff;--sel:#db2117;--n1:#1a57a8;--n2:#5494d6;--n3:#8fbbe4;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#101010;--fg:#f4f4f2;--mid:#9b9b97;--line:#2e2e2d;--part:#1a1a1a;--n1:#4d8ade}}
+:root{--bg:#f6f6f4;--fg:#111;--mid:#6b6b68;--line:#dededa;--part:#fff;--sel:#db2117;--n1:#1a57a8;--n2:#5494d6;--n3:#8fbbe4;--tap:#08705f;--tapbg:#e3f1ee;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#101010;--fg:#f4f4f2;--mid:#9b9b97;--line:#2e2e2d;--part:#1a1a1a;--n1:#4d8ade;--tap:#55c7ae;--tapbg:#15302a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;overscroll-behavior:none;font-weight:400;
   font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
@@ -23,11 +23,11 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 #app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0;min-height:54px}
 .kinds{display:flex;gap:24px;margin-left:-4px}
-.kinds button{height:44px;padding:0 4px;font-size:17px;color:var(--mid);border-bottom:1.5px solid transparent}
+.kinds button{height:44px;min-width:44px;padding:0 4px;font-size:17px;color:var(--tap);border-bottom:1.5px solid transparent}
 .kinds button.on{color:var(--fg);font-weight:600;border-color:var(--fg)}
 #count{font-size:13px;color:var(--mid);font-variant-numeric:tabular-nums}
 #count b{font-size:19px;font-weight:500;color:var(--fg)}
-#quit{height:44px;font-size:14px;color:var(--mid)}
+#quit{height:44px;font-size:14px;color:var(--tap)}
 #bar{flex:1;height:1.5px;background:var(--line);margin:0 16px}
 #bar i{display:block;height:100%;background:var(--fg);transition:width .3s}
 
@@ -35,28 +35,36 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 #cv,#lead{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv{touch-action:none}#lead{pointer-events:none}
 #lead text{font-size:15px;font-weight:600;fill:var(--fg);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
-#views{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+#views{position:absolute;left:0;right:0;top:4px;display:flex;justify-content:space-between;align-items:flex-start;padding:0 10px;pointer-events:none}
+#views>span{display:flex;flex-direction:column;gap:6px}#views>span:last-child{align-items:flex-end}
 #views div{display:flex;pointer-events:auto;background:var(--bg);border-radius:22px;border:1px solid var(--line)}
-#views button{height:42px;min-width:54px;padding:0 12px;font-size:14px;color:var(--mid)}
-#views button.on{color:var(--fg);font-weight:600}
+#views button{height:38px;min-width:44px;padding:0 10px;font-size:13px;color:var(--tap);border-radius:19px}
+#views button.on{background:var(--tapbg);font-weight:600}
+#toast{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:20px;background:var(--fg);color:var(--bg);font-size:13px;pointer-events:none}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mid)}
 
 #sheet{padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--line);display:flex;flex-direction:column;max-height:58dvh}
 #sheet.home{border-top:0;padding-top:6px}
+#sheet.small{max-height:30dvh}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.close{flex:none;width:44px;height:44px;margin-right:-10px;font-size:20px;color:var(--tap)}
+.foot{display:flex;gap:8px;flex:none}.foot .big{flex:1;width:auto;min-width:0}.foot .back{flex:none;width:96px;height:54px;border:1px solid var(--tap);border-radius:14px;color:var(--tap);font-size:15px}
 .scroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px 12px}
 ruby{ruby-align:center}rt{font-size:.52em;font-weight:400;letter-spacing:0;color:var(--mid);line-height:1.2}
 .modes{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.modes button{height:46px;font-size:14px;color:var(--mid)}
+.modes button{height:46px;font-size:14px;color:var(--tap)}
 .modes button+button{border-left:1px solid var(--line)}
-.modes button.on{background:var(--fg);color:var(--bg);font-weight:600}
-.big{display:block;width:100%;flex:none;height:54px;border-radius:14px;background:var(--fg);color:var(--bg);font-size:16px;font-weight:600}
-.sub{display:block;width:100%;height:46px;font-size:15px;color:var(--mid)}
+.modes button.on{background:var(--tap);color:var(--bg);font-weight:600}
+.big{display:block;width:100%;flex:none;height:54px;border-radius:14px;background:var(--tap);color:var(--bg);font-size:16px;font-weight:600}
+.sub{display:block;width:100%;height:46px;font-size:15px;color:var(--tap)}
+.hint{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--mid);text-align:center}.hint b{font-weight:600;color:var(--tap)}
 .big:active,.ans:active{opacity:.75}
 .src{margin:8px 0 -6px;font-size:10px;line-height:1.5;color:var(--mid);text-align:center}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -20px 8px;padding:0 20px;scrollbar-width:none;flex:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:46px;padding:4px 14px;border-radius:23px;border:1px solid var(--line);font-size:14px;color:var(--mid)}
-.chips button.on{border-color:var(--fg);color:var(--fg);font-weight:600}
+.chips button{flex:none;min-height:46px;padding:4px 14px;border-radius:23px;border:1px solid var(--tap);font-size:14px;color:var(--tap)}
+.chips button.on{background:var(--tapbg);border-width:2px;font-weight:600}
+.go{display:inline;color:var(--tap);text-align:left;line-height:inherit;touch-action:manipulation}
+.go ruby{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.go rt{text-decoration:none;color:var(--tap)}
 .ask{margin:0 0 12px;font-size:17px;line-height:1.6;font-weight:600}
 .ask small{display:block;font-size:13px;font-weight:400;color:var(--mid)}
 .ask.name{font-size:28px;line-height:1.5;margin-bottom:2px}
@@ -64,10 +72,10 @@ ruby{ruby-align:center}rt{font-size:.52em;font-weight:400;letter-spacing:0;color
 #pace i{display:block;height:100%;background:var(--fg);width:100%;transform-origin:left;animation:pace 5s linear forwards}
 @keyframes pace{to{transform:scaleX(0)}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ans{min-height:58px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;font-size:16px;line-height:1.35;background:var(--part)}
-.ans.ok{background:var(--fg);color:var(--bg);border-color:var(--fg)}.ans.ng{text-decoration:line-through;color:var(--mid)}.ans.off{opacity:.35}
+.ans{min-height:58px;padding:5px 10px;border:1px solid var(--tap);color:var(--tap);border-radius:14px;font-size:16px;line-height:1.35;background:var(--part)}
+.ans.ok{background:var(--tap);color:var(--bg)}.ans.ng{text-decoration:line-through;color:var(--mid)}.ans.off{opacity:.35}
 .ans.ok rt{color:inherit}
-.look{display:block;margin:4px auto -8px;height:44px;padding:0 20px;font-size:14px;color:var(--mid)}
+.look{display:block;margin:4px auto -8px;height:44px;padding:0 20px;font-size:14px;color:var(--tap)}
 .verdict{font-size:14px;color:var(--mid);margin:0 0 2px}
 .verdict i{font-style:normal;color:var(--fg);font-size:17px;margin-right:6px}.verdict b{color:var(--fg);font-weight:600}
 .name{margin:0;font-size:26px;font-weight:600;line-height:1.55}
@@ -91,12 +99,12 @@ dt{font-size:13px;color:var(--mid);line-height:2.1}dd{margin:0}
 <body>
 <div id="app">
   <header id="head"></header>
-  <div id="stage"><canvas id="cv" role="img" aria-label="立体の体の図"></canvas><svg id="lead" aria-hidden="true"></svg><div id="views"></div><div id="load">読み込み中</div></div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="立体の体の図"></canvas><svg id="lead" aria-hidden="true"></svg><div id="views"></div><div id="toast" role="status" hidden></div><div id="load">読み込み中</div></div>
   <div id="sheet"></div>
 </div>
 <script src="data.js"></script>
 <script src="touch.js"></script>
-<script src="mesh.js?v=1"></script>
+<script src="mesh.js?v=2"></script>
 <script src="model.js"></script>
 <script>
 "use strict";
@@ -109,6 +117,9 @@ const KEY = "karada-v2", GAP = [0, 1, 2, 4, 7], FAST = 5000;   // テストが�
 const DICT = Object.assign({}, YOMI); for (const o of [BONES, MUSCLES, JOINTS, MOVES]) for (const v of Object.values(o)) if (v.y) DICT[v.n] = v.y; for (const l of LINKS) DICT[l.n] = l.y;
 const WORDS = new RegExp(Object.keys(DICT).sort((a, b) => b.length - a.length).join("|"), "g");
 const rb = t => (t || "").replace(WORDS, w => `<ruby>${w}<rt>${DICT[w]}</rt></ruby>`);
+/* 文の中の骨と筋肉の名前は、押すとその説明へ */
+const NAMES = {}; for (const k in DB) for (const id in DB[k]) NAMES[DB[k][id].n] = [k, id];
+const rbl = (t, self) => (t || "").replace(WORDS, w => { const h = `<ruby>${w}<rt>${DICT[w]}</rt></ruby>`, to = NAMES[w]; return to && to.join(".") !== self ? `<button class="go" data-go="${to.join(".")}">${h}</button>` : h; });
 const boneName = k => BONES[k] ? BONES[k].n : OTHER[k];
 const full = m => MOVES[m].g === "plane" || MOVES[m].g === "x" ? MOVES[m].n : GROUPS[MOVES[m].g] + "の" + MOVES[m].n;
 
@@ -142,9 +153,11 @@ const ALL = {c: [0, 79, 8], h: 172};
 const REGION = {neck: [0, 145, 36], chest: [0, 122, 58], shoulder: [10, 130, 46], arm: [18, 108, 80], belly: [0, 104, 52], hip: [0, 82, 50], hipdeep: [6, 82, 36], leg: [7, 60, 66], shin: [7, 22, 60], footz: [7, 4, 30]};
 let raf = 0, tween = null, dirty = true;
 const redraw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(tick); };
+/* 図は画面右側の筋肉に色をつける。首を回すときの胸鎖乳突筋と、体をひねるときの外腹斜筋は、反対側へ回すので動きを左右逆にする */
+const mirrored = () => (sc.side === "L") !== ((sc.sel === "scm" && sc.play === "nRot") || (sc.sel === "eo" && sc.play === "tRot"));
 function poseNow(now) {
   if (!sc.play) return {P: Model.REST, ghost: null, t: 0};
-  const p = ((now - sc.t0) / 3000) % 1, u = calm.matches ? 1 : p < .14 ? 0 : p < .56 ? (p - .14) / .42 : 1, t = u * u * (3 - 2 * u), mirror = sc.side === "L";
+  const p = ((now - sc.t0) / 3000) % 1, mirror = mirrored(), u = calm.matches ? 1 : p < .14 ? 0 : p < .56 ? (p - .14) / .42 : 1, t = u * u * (3 - 2 * u);
   return {P: Model.pose(sc.play, t, mirror), ghost: t > .03 ? Model.pose(sc.play, 0, mirror) : null, t};
 }
 function tick(now) {
@@ -162,13 +175,14 @@ function tick(now) {
 function lead(s) {
   const L = $("lead"), w = cv.clientWidth; let out = "";
   if (sc.play && s.t > .08) {
-    let best = null, far = 3;
+    let best = null, far = 28;   // 画面上でこれより小さい動きは、矢印にしない（形の重なりで分かる）
+    const F0 = Model.frames(Model.pose(sc.play, 0, mirrored())), F1 = Model.frames(Model.pose(sc.play, 1, mirrored()));
     for (const [id, rank] of [[sc.sel, 0], ...(sc.near || []).map((k, i) => [k, i + 1])]) for (const p of M.partsOf(id, sc.side)) {
-      const a = M.project(M.posed(p, Model.frames(Model.pose(sc.play, 0, sc.side === "L")))), b = M.project(M.posed(p, Model.frames(s.P))), d = Math.hypot(b[0] - a[0], b[1] - a[1]) - rank * 4;
+      const a = M.project(M.posed(p, F0)), b = M.project(M.posed(p, F1)), d = Math.hypot(b[0] - a[0], b[1] - a[1]) - rank * 14;
       if (d > far) { far = d; best = p; }
     }
     if (best) {
-      const q = []; for (let i = 0; i <= 10; i++) q.push(M.project(M.posed(best, Model.frames(Model.pose(sc.play, s.t * i / 10, sc.side === "L")))));
+      const q = []; for (let i = 0; i <= 10; i++) q.push(M.project(M.posed(best, Model.frames(Model.pose(sc.play, s.t * i / 10, mirrored())))));
       const e = q[10]; let j = 9; while (j > 0 && Math.hypot(e[0] - q[j][0], e[1] - q[j][1]) < 6) j--; const a = Math.atan2(e[1] - q[j][1], e[0] - q[j][0]);
       const d = "M" + q.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L") + `M${e[0] - 10 * Math.cos(a - .5)} ${e[1] - 10 * Math.sin(a - .5)}L${e[0]} ${e[1]}L${e[0] - 10 * Math.cos(a + .5)} ${e[1] - 10 * Math.sin(a + .5)}`;
       out += `<path d="${d}" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round"/>`;
@@ -176,7 +190,7 @@ function lead(s) {
   }
   if (sc.sel && sc.label) {
     const ps = M.partsOf(sc.sel, sc.side || "R"); if (ps.length) {
-      const big = ps.reduce((a, b) => b.vol > a.vol ? b : a), [x, y] = M.project(M.posed(big, Model.frames(s.P))), half = sc.label.length * 8 + 4, tx = Math.min(w - half, Math.max(half, x));
+      const big = ps.reduce((a, b) => b.vol > a.vol ? b : a), [x, y] = M.project(M.posed(big, Model.frames(s.P))), half = sc.label.length * 8 + 4, side = $("views").hidden ? half : half + 122, tx = w > side * 2 ? Math.min(w - side, Math.max(side, x)) : w / 2;
       if (y > 30) out += `<path d="M${x} ${y}L${x} 36L${tx} 28" fill="none" stroke="var(--bg)" stroke-width="4"/><path d="M${x} ${y}L${x} 36L${tx} 28" fill="none" stroke="var(--fg)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><text x="${tx}" y="19">${sc.label}</text>`;
     }
   }
@@ -197,7 +211,7 @@ function focusOn(ids, move, view) {
   if (!M) return;
   const mirror = sc.side === "L", [yaw, pit] = Model.VIEW[view], c = M.cam, keep = [c.yaw, c.pit];
   c.yaw = mirror && Math.abs(yaw) < 180 ? -yaw : yaw; c.pit = pit;
-  const list = ids.flatMap(k => M.partsOf(k, sc.side)), box = M.fit(list, move, mirror, 1.45, 34), to = {c: box.c, h: box.h, yaw: c.yaw, pit: c.pit};
+  const list = ids.flatMap(k => M.partsOf(k, sc.side)), box = M.fit(list, move, mirror, 1.6, 40), to = {c: box.c, h: box.h, yaw: c.yaw, pit: c.pit};
   c.yaw = keep[0]; c.pit = keep[1]; aim(to);
 }
 /* 背中側にあるものは、後ろから見せる */
@@ -205,8 +219,9 @@ const BACK = new Set("isp tmin ssp trap lats rhMaj rhMin triceps gmax gmed gmin 
 const sideView = id => BACK.has(id) ? "back" : "front";
 function views(on) {
   const v = $("views"); v.hidden = !on || !M; if (v.hidden) return;
-  const back = Math.abs(((M.cam.yaw % 360) + 360) % 360 - 180) < 90, b = (t, k, s) => `<button data-view="${k}" class="${s ? "on" : ""}" aria-pressed="${s}">${t}</button>`;
-  v.innerHTML = (S.kind === "muscles" ? `<div>${b("表", "d0", !sc.deep)}${b("奥", "d1", sc.deep)}</div>` : "<span></span>") + `<div>${b("前", "y0", !back)}${b("うしろ", "y180", back)}</div>`;
+  const back = Math.abs((((tween ? tween.to.yaw : M.cam.yaw) % 360) + 360) % 360 - 180) < 90, b = (t, k, s) => `<button data-view="${k}" class="${s ? "on" : ""}" aria-pressed="${s}">${t}</button>`;
+  const card = on === "card", left = card ? `<div>${b($("sheet").classList.contains("small") ? "説明を広げる" : "図を大きく", "size", false)}</div><div>${b("向きを戻す", "reset", false)}</div>` : S.kind === "muscles" ? `<div>${b("表の筋肉", "d0", !sc.deep)}${b("奥の筋肉", "d1", sc.deep)}</div>` : "";
+  v.innerHTML = `<span>${left}</span><span><div>${b("前", "y0", !back)}${b("うしろ", "y180", back)}</div></span>`;
 }
 
 /* 指：横になぞると回る、縦で上下、2本で拡大。ほぼ動かなければ「押した」 */
@@ -227,10 +242,12 @@ cv.addEventListener("pointermove", e => {
   }
   pts.set(e.pointerId, now); redraw();
 });
-const lift = e => { pts.delete(e.pointerId); if (e.type === "pointerup" && gest && !gest.moved && !pts.size) tap(e.clientX, e.clientY); if (!pts.size) { if (gest && gest.moved && !$("views").hidden) views(true); gest = null; } };
+const lift = e => { pts.delete(e.pointerId); if (e.type === "pointerup" && gest && !gest.moved && !pts.size) tap(e.clientX, e.clientY); if (!pts.size) { if (gest && gest.moved && !$("views").hidden) views(cur && !cur.ask ? "card" : true); gest = null; } };
 cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
 new ResizeObserver(redraw).observe(cv);
-function hit(x, y) { const r = cv.getBoundingClientRect(); return M && M.pick(x - r.left, y - r.top, sc, poseNow(performance.now()).P); }
+function hit(x, y, any) { const r = cv.getBoundingClientRect(); return M && M.pick(x - r.left, y - r.top, sc, poseNow(performance.now()).P, any); }
+let toastT = 0;
+function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 1800); }
 
 /* ---------- 出題 ---------- */
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -251,17 +268,17 @@ function pick10() {
 }
 
 /* ---------- 画面 ---------- */
-let run = null, cur = null, wait = 0;
+let run = null, cur = null, wait = 0, trail = [], lastLink = [0, null];
 const sheet = (h, c = "") => { $("sheet").className = c; $("sheet").innerHTML = h; };
 function headHome() {
   const all = Object.keys(DB[S.kind]);
-  $("head").innerHTML = `<div class="kinds">${Object.keys(DB).map(k => `<button data-kind="${k}" class="${k === S.kind ? "on" : ""}" aria-pressed="${k === S.kind}">${LABEL[k]}</button>`).join("")}</div><div id="count" title="3つの出し方すべてで当てた数"><b>${all.filter(done).length}</b> / ${all.length}</div>`;
+  $("head").innerHTML = `<div class="kinds">${Object.keys(DB).map(k => `<button data-kind="${k}" class="${k === S.kind ? "on" : ""}" aria-pressed="${k === S.kind}">${LABEL[k]}</button>`).join("")}</div><div id="count" title="3つの出し方すべてで当てた数">覚えた <b>${all.filter(done).length}</b> / ${all.length}</div>`;
 }
 const headRun = () => $("head").innerHTML = `<button id="quit" data-do="home">やめる</button><div id="bar"><i style="width:${run.i / run.q.length * 100}%"></i></div><div id="count">${run.i + 1} / ${run.q.length}</div>`;
 const SRC = `<p class="src">形：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（加工して使用）</p>`;
-const modes = () => `<div class="modes">${MODE.map((m, i) => `<button data-mode="${i}" class="${S.mode === i ? "on" : ""}" aria-pressed="${S.mode === i}">${m}</button>`).join("")}</div><button class="big" data-do="start">10問</button>${SRC}`;
+const modes = () => `<p class="hint">${S.kind === "bones" ? "象牙色の骨" : "赤い筋肉と象牙色の骨"}を押すと、くわしく見られます。<br><b>緑の文字</b>も押せます。灰色の頭と手は範囲外です。</p><div class="modes">${MODE.map((m, i) => `<button data-mode="${i}" class="${S.mode === i ? "on" : ""}" aria-pressed="${S.mode === i}">${m}</button>`).join("")}</div><button class="big" data-do="start">クイズを始める（10問）</button>${SRC}`;
 function home() {
-  clearTimeout(wait); run = cur = null; headHome();
+  clearTimeout(wait); run = cur = null; trail = []; headHome();
   scene({}); aim({...ALL, yaw: 0, pit: 0}, true); sheet(modes(), "home"); views(true);
 }
 /* 問題を出す。w 1 = 動きから / 2 = 名前から / 3 = 場所から */
@@ -307,45 +324,54 @@ function after(word, ms, miss) {
 function card(word, miss) {
   clearTimeout(wait);
   const id = cur.id, it = item(id), T = TOUCH[id], mu = S.kind === "muscles";
-  const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "", names = a => a.slice(0, 6).map(k => rb(MUSCLES[k].n)).join("、");
+  const me = S.kind + "." + id, tx = t => rbl(t, me), row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "", names = a => a.slice(0, 6).map(k => tx(MUSCLES[k].n)).join("、");
   if (run) headRun(); else headHome();
   const mark = cur.peek ? "" : cur.good ? "<i>○</i>" : "<i>×</i>";
   // 同じ名前の関節に相手の骨が複数あるとき（股関節など）は1行にまとめる
   const js = {}; if (!mu) for (const l of LINKS) if (l.of.includes(id)) { const o = l.of[0] === id ? l.of[1] : l.of[0]; (js[l.n] = js[l.n] || {w: l.w, o: []}).o.push(o === id ? "左右どうし" : boneName(o)); }
-  const joints = Object.entries(js).map(([n, j]) => `<li>${rb(n)}　${[...new Set(j.o)].map(rb).join("・")}<small>${rb(j.w)}</small></li>`).join("");
+  const joints = Object.entries(js).map(([n, j]) => `<li>${rb(n)}　${[...new Set(j.o)].map(tx).join("・")}<small>${tx(j.w)}</small></li>`).join("");
   const chips = mu ? it.mv : T.d.map(v => v[0]);
-  sheet(`<div class="scroll"><p class="verdict">${mark}${word || ""}</p><h2 class="name">${rb(it.n)}</h2><p class="act">${rb(it.a)}</p>
+  sheet(`<div class="scroll"><p class="verdict">${mark}${word || ""}</p><div class="top"><h2 class="name">${rb(it.n)}</h2>${run ? "" : `<button class="close" data-do="close" aria-label="閉じる">✕</button>`}</div><p class="act">${tx(it.a)}</p>
     <p class="sec">${mu ? "縮むと、どう動くか" : "動かすと、一緒に動く骨"}</p>
     <div class="chips">${chips.map((k, i) => `<button data-play="${i}" class="${i ? "" : "on"}">${rb(full(k))}</button>`).join("")}</div><div id="chain"></div>
-    <dl>${row("触ってみる", rb(T.t))}${row("形と場所", rb(T.s))}${row("数", rb(T.c))}
-    ${mu ? row("仲間の筋肉", names(LEADS[it.mv[0]].filter(k => k !== id))) : row("つながる所", joints && `<ul class="links">${joints}</ul>`)}${row("悪くなると", rb(it.b || MOVES[chips[0]].b))}</dl></div>
-    <button class="big" data-do="${run ? "next" : "home"}">${run ? (run.i === run.q.length - 1 ? "結果を見る" : "次へ") : "戻る"}</button>`);
-  views(false); link(0, miss);
+    <dl>${row("触ってみる", tx(T.t))}${row("形と場所", tx(T.s))}${row("数", tx(T.c))}
+    ${mu ? row("仲間の筋肉", names(LEADS[it.mv[0]].filter(k => k !== id))) : row("つながる所", joints && `<ul class="links">${joints}</ul>`)}${row("悪くなると", tx(it.b || MOVES[chips[0]].b))}</dl></div>
+    <div class="foot">${trail.length ? `<button class="back" data-do="back">‹ 前へ</button>` : ""}<button class="big" data-do="${run && !trail.length ? "next" : "close"}">${trail.length ? (run ? "問題に戻る" : "閉じる") : run ? (run.i === run.q.length - 1 ? "結果を見る" : "次へ") : "閉じる"}</button></div>`);
+  cur.word = word; cur.miss = miss; link(0, miss); views("card");
 }
 /* 選んだ部位から、連動する骨を近い順にたどる */
 function link(i, miss) {
-  const id = cur.id, side = cur.side || "R";
+  const id = cur.id, side = cur.side || "R", me = S.kind + "." + id, tx = t => rbl(t, me); lastLink = [i, miss];
   if (S.kind === "muscles") {
     const m = item(id).mv[i], bones = Object.keys(BONES).filter(k => near(k, m));
-    $("chain").innerHTML = `<p class="chain">${rb(MOVES[m].p)}。${rb(MOVES[m].w)}</p>`;
-    scene({sel: id, side, solo: true, miss, play: m, label: item(id).n});
+    $("chain").innerHTML = `<p class="chain">${tx(MOVES[m].p)}。${tx(MOVES[m].w)}</p>`;
+    scene({sel: id, side, both: Model.isBoth(m), solo: true, miss, play: m, label: item(id).n});
     const v = Model.RIG[m].c[0];
     const deepHip = item(id).r === "hipdeep";   // 股関節の奥の小さな筋肉は、後ろから寄って見せる
     const view = deepHip ? "back" : BACK.has(id) && !["side", "top", "foot", "legs"].includes(v) ? "back" : !BACK.has(id) && v === "back" ? "q" : v;
     return focusOn(deepHip ? [id] : [id, ...bones.slice(0, 1)], m, view);
   }
   const [m, others, say] = TOUCH[id].d[i];
-  $("chain").innerHTML = `<p class="chain"><b>${rb(item(id).n)}</b>${others.map((k, j) => `<i>→</i><span class="n${Math.min(3, j + 1)}">${rb(boneName(k))}</span>`).join("")}</p><p class="chain">${rb(say)}</p>`;
-  scene({sel: id, side, near: others, miss, play: m, label: item(id).n});
+  $("chain").innerHTML = `<p class="chain"><b>${rb(item(id).n)}</b>${others.map((k, j) => `<i>→</i><span class="n${Math.min(3, j + 1)}">${BONES[k] ? tx(boneName(k)) : rb(boneName(k))}</span>`).join("")}</p><p class="chain">${tx(say)}</p>`;
+  scene({sel: id, side, both: Model.isBoth(m), near: others, miss, play: m, label: item(id).n});
   // 選んだ骨が自分の陰に隠れない向きにする
   const v = Model.RIG[m].c[0], view = id === "mastoid" ? "side" : !BACK.has(id) && (v === "back" || v === "over") ? "q" : v;
   focusOn(id === "mastoid" ? [id, "cervical", "clavicle"] : [id, ...others.filter(k => BONES[k])], m, view);
 }
 
+function visit(kind, id, side) {
+  clearTimeout(wait);
+  if (cur) trail.push({kind: S.kind, cur});
+  S.kind = kind; cur = {id, side: side || "R", peek: true}; card("");
+}
+function back() {
+  const t = trail.pop(); if (!t) return home();
+  S.kind = t.kind; cur = t.cur; card(cur.word || "", cur.miss);
+}
 function begin(q) { run = {q, i: -1, score: 0, ms: [], missed: [], base: q.slice()}; next(); }
-function next() { clearTimeout(wait); run.i++; if (run.i >= run.q.length) return result(); headRun(); open(run.q[run.i].id, run.q[run.i].w); }
+function next() { clearTimeout(wait); trail = []; run.i++; if (run.i >= run.q.length) return result(); headRun(); open(run.q[run.i].id, run.q[run.i].w); }
 function tap(x, y) {
-  const h = hit(x, y), id = h && h.id;
+  const quiz = cur && cur.ask, h = hit(x, y, !quiz), id = h && h.id;
   if (cur && cur.w === 2 && cur.ask) {
     if (!id || !DB[S.kind][id]) return; cur.ask = false;
     const ms = performance.now() - cur.t0, good = id === cur.id, c = cur; cur.good = good; cur.side = good ? h.side : "R";
@@ -353,11 +379,14 @@ function tap(x, y) {
     if (good) wait = setTimeout(() => cur === c && after("正解", ms), 450); else after(`青は <b>${rb(item(id).n)}</b>`, ms, id);
     return;
   }
-  if (run) return;
-  if (id && DB[S.kind][id]) { cur = {id, side: h.side, peek: true}; card(""); } else if (cur) home();
+  if (quiz || !id) return;   // 何もない所を押しても、説明は閉じない
+  const kind = h.kind === "m" ? "muscles" : "bones";
+  if (!DB[kind][id]) return toast("灰色の所（頭・手の骨）は今回の範囲外です");
+  if (cur && cur.id === id && S.kind === kind) return;
+  visit(kind, id, h.side);
 }
 function result() {
-  cur = null; headHome(); scene({}); aim({...ALL, yaw: 0, pit: 0}); views(false);
+  cur = null; trail = []; headHome(); scene({}); aim({...ALL, yaw: 0, pit: 0}); views(false);
   const m = [...new Set(run.missed)].map(k => rb(item(k).n)), av = run.ms.length ? (run.ms.reduce((a, b) => a + b) / run.ms.length / 1000).toFixed(1) : null;
   sheet(`<div class="score"><b>${run.score}</b><span>/ ${run.base.length}${av ? `　平均 ${av}秒` : ""}</span></div><p class="miss-list">${m.length ? "次も出します：" + m.join("、") : "全部当たり。日を空けてまた出します。"}</p>
     <button class="big" data-do="start">次の10問</button><button class="sub" data-do="share">同じ問題を送る</button><button class="sub" data-do="home">戻る</button>`);
@@ -377,14 +406,22 @@ function fromLink() {
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.ans) return answer(b);
+  if (d.go) { const [k, id] = d.go.split("."); return visit(k, id); }
   if (d.kind) { S.kind = d.kind; save(); return home(); }
   if (d.mode) { S.mode = +d.mode; save(); document.querySelectorAll("[data-mode]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); return; }
-  if (d.view) { if (d.view[0] === "d") { sc.deep = d.view === "d1"; redraw(); } else aim({yaw: +d.view.slice(1), pit: 0}, true); views(true); return; }
+  if (d.view) {
+    const inCard = cur && !cur.ask;
+    if (d.view === "size") { $("sheet").classList.toggle("small"); requestAnimationFrame(() => { link(...lastLink); views("card"); }); return; }
+    if (d.view === "reset") link(...lastLink); else if (d.view[0] === "d") { sc.deep = d.view === "d1"; redraw(); } else aim({yaw: +d.view.slice(1), pit: 0}, true);
+    return views(inCard ? "card" : true);
+  }
   if (d.play) { document.querySelectorAll("[data-play]").forEach(x => x.classList.toggle("on", x === b)); return link(+d.play); }
   if (d.do === "start") begin(pick10());
   else if (d.do === "gift") begin(gift.q);
   else if (d.do === "next") next();
   else if (d.do === "home") home();
+  else if (d.do === "close") { const t = run && trail[0]; if (t) { S.kind = t.kind; cur = t.cur; trail = []; card(cur.word || "", cur.miss); } else home(); }
+  else if (d.do === "back") back();
   else if (d.do === "share") share(b);
   else if (d.do === "card") card("正解");
   else if (d.do === "look") { if (!cur.ask) return; cur.ask = false; cur.good = false; cur.peek = true; if (run) finish(0); card(run ? "最後にもう一度出します" : ""); }

@@ -1,6 +1,6 @@
 // ネット優先・だめならキャッシュ。形のデータ（mesh.js?v=N）は大きいので、一度取ったら使い回す。
 // mesh.js を作り直したら index.html の ?v= と下の MESH を一緒に上げる。
-const CACHE = "karada-v1", MESH = "mesh.js?v=1";
+const CACHE = "karada-v2", MESH = "mesh.js?v=2";
 const FILES = ["./", "data.js", "touch.js", "model.js", MESH, "manifest.json"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {
