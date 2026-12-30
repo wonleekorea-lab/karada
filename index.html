@@ -92,6 +92,26 @@ dt{font-size:13px;color:var(--mid);line-height:2.1}dd{margin:0}
 .score{display:flex;align-items:baseline;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums}
 .score b{font-size:56px;font-weight:300;line-height:1.1}.score span{font-size:16px;color:var(--mid)}
 .miss-list{margin:0 0 14px;font-size:14px;line-height:2;color:var(--mid)}
+.kinds.k4{gap:12px}
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;flex:none}
+.pl button{min-height:58px;padding:4px;border:1px solid var(--tap);border-radius:14px;color:var(--tap);font-size:15px;line-height:1.35;border-top-width:5px}
+.pl .H{border-top-color:#e65c70}.pl .S{border-top-color:#38a88a}.pl .F{border-top-color:#edbd29}.pl button.on{background:var(--tapbg);font-weight:600}
+.row{display:flex;gap:8px;flex:none}.row .big{flex:1;width:auto}.row .side{flex:none;width:92px;height:54px;border:1px solid var(--tap);border-radius:14px;color:var(--tap);font-size:15px}
+.modes.m5{grid-template-columns:repeat(5,1fr)}
+.steps{display:flex;gap:6px;margin:0 0 10px}.steps button{flex:1;height:44px;border:1px solid var(--tap);border-radius:12px;color:var(--tap);font-size:15px;font-variant-numeric:tabular-nums}
+.steps button.on{background:var(--tap);color:var(--bg);font-weight:600}.steps button.now{background:var(--tapbg);border-width:2px}
+.stk{display:grid}.stk>div{grid-area:1/1;visibility:hidden}.stk>.on{visibility:visible}
+.stk h3{margin:0 0 4px;font-size:18px;line-height:1.7;font-weight:600}.stk p{margin:0 0 8px;font-size:15px;line-height:1.9}
+.trio{margin-bottom:12px}.trio div{display:grid;grid-template-columns:76px 1fr;gap:12px;font-size:15px;line-height:2;padding:4px 0}.trio dt{display:flex;align-items:center;gap:6px}
+.trio dt:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tag{display:inline-block;margin-left:8px;padding:0 10px;height:32px;border:1px solid var(--tap);border-radius:16px;color:var(--tap);font-size:13px;vertical-align:middle}
+.note{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--line);font-size:13px;line-height:1.8;color:var(--mid)}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.wrap button{min-height:46px;padding:4px 12px;border:1px solid var(--tap);border-radius:14px;color:var(--tap);font-size:15px}
+.wrap small{display:block;font-size:9px;letter-spacing:2px;line-height:1.2}
+.seqd{margin:0 0 12px;font-size:15px;line-height:2;padding:0;list-style:none}.seqd li b{font-weight:600}
+#grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg)}
+#grid .ans{padding:0;min-height:0;overflow:hidden;position:relative;background:var(--bg)}#grid canvas{width:100%;height:100%;display:block;object-fit:contain}
+#grid .ok{outline:4px solid var(--tap);background:var(--bg)}#grid .ng{opacity:.4}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#pace{display:none}}
 </style>
@@ -99,30 +119,36 @@ dt{font-size:13px;color:var(--mid);line-height:2.1}dd{margin:0}
 <body>
 <div id="app">
   <header id="head"></header>
-  <div id="stage"><canvas id="cv" role="img" aria-label="立体の体の図"></canvas><svg id="lead" aria-hidden="true"></svg><div id="views"></div><div id="toast" role="status" hidden></div><div id="load">読み込み中</div></div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="立体の体の図"></canvas><svg id="lead" aria-hidden="true"></svg><div id="views"></div><div id="grid" hidden></div><div id="toast" role="status" hidden></div><div id="load">読み込み中</div></div>
   <div id="sheet"></div>
 </div>
-<script src="data.js"></script>
-<script src="touch.js"></script>
+<script src="data.js?v=5"></script>
+<script src="touch.js?v=5"></script>
+<script src="chain.js?v=5"></script>
 <script src="mesh.js?v=4"></script>
-<script src="model.js"></script>
+<script src="joints.js?v=5"></script>
+<script src="model.js?v=5"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const DB = {bones: BONES, muscles: MUSCLES}, LABEL = {bones: "骨", muscles: "筋肉"}, OTHER = {hand: "手の骨", skull: "頭の骨"};
-const MODE = ["まぜる", "動きから", "名前から", "場所から"];
+const DB = {bones: BONES, muscles: MUSCLES, joints: JOINTS, moves: Object.fromEntries(LISTS.moves.flatMap(g => g[1]).map(id => [id, MOVES[id]]))}, LABEL = {bones: "骨", muscles: "筋肉", joints: "関節", moves: "動き"}, OTHER = {hand: "手の骨", skull: "頭の骨"};
+const MODES = {bones: ["まぜる", "動きから", "名前から", "場所から"], moves: ["まぜる", "名前", "動き", "面", "流れ"]}; MODES.muscles = MODES.joints = MODES.bones;
 const KEY = "karada-v2", GAP = [0, 1, 2, 4, 7], FAST = 5000;   // テストが近いので、間隔は短め。5秒以内を「すぐ出た」とみなす
 
 /* ふりがな：知っている言葉を長い順に探して、読みを添える */
-const DICT = Object.assign({}, YOMI); for (const o of [BONES, MUSCLES, JOINTS, MOVES]) for (const v of Object.values(o)) if (v.y) DICT[v.n] = v.y; for (const l of LINKS) DICT[l.n] = l.y;
+const DICT = Object.assign({}, YOMI); for (const o of [MOVES, BONES, MUSCLES, JOINTS]) for (const v of Object.values(o)) if (v.y) DICT[v.n] = v.y; for (const l of LINKS) DICT[l.n] = l.y;
 const WORDS = new RegExp(Object.keys(DICT).sort((a, b) => b.length - a.length).join("|"), "g");
 const rb = t => (t || "").replace(WORDS, w => `<ruby>${w}<rt>${DICT[w]}</rt></ruby>`);
 /* 文の中の骨と筋肉の名前は、押すとその説明へ */
-const NAMES = {}; for (const k in DB) for (const id in DB[k]) NAMES[DB[k][id].n] = [k, id];
+const NAMES = {}; for (const k of ["bones", "muscles", "joints"]) for (const id in DB[k]) NAMES[DB[k][id].n] = [k, id];
 const rbl = (t, self) => (t || "").replace(WORDS, w => { const h = `<ruby>${w}<rt>${DICT[w]}</rt></ruby>`, to = NAMES[w]; return to && to.join(".") !== self ? `<button class="go" data-go="${to.join(".")}">${h}</button>` : h; });
 const boneName = k => BONES[k] ? BONES[k].n : OTHER[k];
 const full = m => MOVES[m].g === "plane" || MOVES[m].g === "x" ? MOVES[m].n : GROUPS[MOVES[m].g] + "の" + MOVES[m].n;
 
+const isPlane = id => !!PLANES[id];
+const nm = id => S.kind === "moves" ? full(id) : item(id).n;            // 画面に出す名前
+const shape = id => Model.RIG[id + "*"] && MOVES[id].g !== "hip" ? id + "*" : id;   // 動きの画面では、課題の図に合わせた形で見せる
+const NUM = ["①", "②", "③", "④"];
 /* その動きで働く筋肉。主役にしている順 */
 const LEADS = {}; for (const [id, m] of Object.entries(MUSCLES)) m.mv.forEach((v, i) => (LEADS[v] = LEADS[v] || []).push([i, id]));
 for (const k in LEADS) LEADS[k] = LEADS[k].sort((a, b) => a[0] - b[0]).map(v => v[1]);
@@ -130,13 +156,15 @@ for (const k in LEADS) LEADS[k] = LEADS[k].sort((a, b) => a[0] - b[0]).map(v => 
 /* ---------- 記録（この端末の中だけ）。部位 × 出し方 ごとに覚え具合を持つ ---------- */
 let S = {p: {}, kind: "bones", mode: 0};
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.p) S = Object.assign(S, o); } catch (e) {}
-if (!DB[S.kind]) S.kind = "bones";
+if (!DB[S.kind]) S.kind = "bones"; if (!DB.moves[S.grp]) S.grp = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 const item = id => DB[S.kind][id];
 const rec = (id, w) => S.p[id + "." + w];
-const done = id => [1, 2, 3].every(w => (rec(id, w) || {n: 0}).n > 0);
-const lv = id => [1, 2, 3].filter(w => (rec(id, w) || {n: 0}).n > 0).length;
+/* その項目で出せる出し方。動き：1 名前 2 どの動きか 3 どの面か 4 次に何が起こるか */
+const ways = (id, kind = S.kind) => kind !== "moves" ? [1, 2, 3] : isPlane(id) ? [1, 2] : [1, 2, ...(NO_PLANE_QUIZ.has(id) ? [] : [3]), 4];
+const lv = id => ways(id).filter(w => (rec(id, w) || {n: 0}).n > 0).length;
+const done = id => lv(id) === ways(id).length;
 function record(id, w, good, ms) {
   const k = id + "." + w, p = S.p[k] || (S.p[k] = {n: 0, d: 0, ok: 0, ng: 0}), t = today();
   if (good) { p.ok++; if (!p.n || p.d <= t) { p.n = ms <= FAST ? Math.min(4, p.n + 1) : Math.max(1, p.n); p.d = t + (ms <= FAST ? GAP[p.n] : 1); } }
@@ -157,6 +185,11 @@ const redraw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(tick)
 const mirrored = () => (sc.side === "L") !== ((sc.sel === "scm" && sc.play === "nRot") || (sc.sel === "eo" && sc.play === "tRot"));
 function poseNow(now) {
   if (!sc.play) return {P: Model.REST, ghost: null, t: 0};
+  if (sc.cuts) {   // 流れ：1段ずつ動いて、少し止まる
+    const n = sc.cuts.length - 1, one = sc.step >= 0, D = 2700, all = one ? D : n * D + 900, x = (now - sc.t0) % all, i = one ? sc.step : Math.min(n - 1, x / D | 0), y = one ? x : x - i * D;
+    const u = calm.matches ? 1 : Math.min(1, Math.max(0, (y - 250) / 1450)), t = sc.cuts[i] + (sc.cuts[i + 1] - sc.cuts[i]) * u * u * (3 - 2 * u), m = mirrored();
+    return {P: Model.pose(sc.play, t, m), ghost: u > .05 ? Model.pose(sc.play, sc.cuts[i], m) : null, t, i};
+  }
   const p = ((now - sc.t0) / 3000) % 1, mirror = mirrored(), u = calm.matches ? 1 : p < .14 ? 0 : p < .56 ? (p - .14) / .42 : 1, t = u * u * (3 - 2 * u);
   return {P: Model.pose(sc.play, t, mirror), ghost: t > .03 ? Model.pose(sc.play, 0, mirror) : null, t};
 }
@@ -168,13 +201,19 @@ function tick(now) {
     if (u >= 1) tween = null; dirty = true;
   }
   const moving = sc.play && !calm.matches;
-  if (dirty || moving) { const s = poseNow(now); M.draw(sc, s.P, s.ghost); lead(s); dirty = false; }
+  if (sc.seq && moving && now - sc.t0 > 3000) { sc.seqI = (sc.seqI + 1) % sc.seq.length; showSeq(); }
+  if (dirty || moving) { const s = poseNow(now); if (sc.cuts && s.i !== sc.at) stepTo(s.i); M.draw(sc, s.P, s.ghost); lead(s); dirty = false; }
   if (moving || tween) raf = requestAnimationFrame(tick);
 }
 /* 引き出し線（名前。問題中は ？）と、動いた道すじの矢印 */
 function lead(s) {
   const L = $("lead"), w = cv.clientWidth; let out = "";
-  if (sc.play && s.t > .08) {
+  if (sc.plane && sc.axis) {   // 回る軸
+    const F = Model.frames(s.P), [seg, j] = sc.axis, c = F[seg] ? Model.move(F[seg], MESH.joints[j]) : MESH.joints[j], d = {S: [1,0,0], F: [0,0,1], H: [0,1,0]}[sc.plane], e = k => M.project(c.map((v, i) => v + d[i] * k)), [a, b, o] = [e(-34), e(34), e(0)];
+    out += `<path d="M${a}L${b}" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${a}L${b}" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${o[0]}" cy="${o[1]}" r="5" fill="var(--fg)"/>`;
+  }
+  if (sc.dots) for (const d of dots(s.P)) out += `<circle cx="${d.x}" cy="${d.y}" r="${d.front ? 7 : 5}" fill="${d.front ? "#f99a1c" : "none"}" stroke="${d.front ? "var(--bg)" : "#f99a1c"}" stroke-width="2"/>`;
+  if (sc.play && !sc.hl && !sc.plane && s.t > .08) {
     let best = null, far = 28;   // 画面上でこれより小さい動きは、矢印にしない（形の重なりで分かる）
     const F0 = Model.frames(Model.pose(sc.play, 0, mirrored())), F1 = Model.frames(Model.pose(sc.play, 1, mirrored()));
     for (const [id, rank] of [[sc.sel, 0], ...(sc.near || []).map((k, i) => [k, i + 1])]) for (const p of M.partsOf(id, sc.side)) {
@@ -189,12 +228,19 @@ function lead(s) {
     }
   }
   if (sc.sel && sc.label) {
-    const ps = M.partsOf(sc.sel, sc.side || "R"); if (ps.length) {
-      const big = ps.reduce((a, b) => b.vol > a.vol ? b : a), [x, y] = M.project(M.posed(big, Model.frames(s.P))), half = sc.label.length * 8 + 4, side = $("views").hidden ? half : half + 122, tx = w > side * 2 ? Math.min(w - side, Math.max(side, x)) : w / 2;
+    const jd = sc.kind === "joints" && dots(s.P, sc.sel).find(d => d.side === (sc.side || "R")), ps = jd ? [1] : M.partsOf(sc.sel, sc.side || "R"); if (ps.length) {
+      const big = jd ? null : ps.reduce((a, b) => b.vol > a.vol ? b : a), [x, y] = jd ? [jd.x, jd.y] : M.project(M.posed(big, Model.frames(s.P))), half = sc.label.length * 8 + 4, side = $("views").hidden ? half : half + 122, tx = w > side * 2 ? Math.min(w - side, Math.max(side, x)) : w / 2;
       if (y > 30) out += `<path d="M${x} ${y}L${x} 36L${tx} 28" fill="none" stroke="var(--bg)" stroke-width="4"/><path d="M${x} ${y}L${x} 36L${tx} 28" fill="none" stroke="var(--fg)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><text x="${tx}" y="19">${sc.label}</text>`;
     }
   }
   L.innerHTML = out;
+}
+/* 関節の印の、画面での位置。背中側にあるものは、前から見ると白抜き */
+const BACKJ = new Set("jCV jFA jSI jST".split(" "));
+function dots(P, only) {
+  const F = Model.frames(P), back = Math.abs(((M.cam.yaw % 360) + 360) % 360 - 180) < 90, o = [];
+  for (const id of only ? [only] : Object.keys(JOINTS)) for (const [side, seg, ...p] of FACES[id].dots) { const [x, y] = M.project(Model.move(F[seg], p)); o.push({id, side, x, y, front: BACKJ.has(id) === back}); }
+  return o;
 }
 /* 見る向きと範囲を変える */
 function aim(to, quick) {
@@ -205,7 +251,7 @@ function aim(to, quick) {
   else tween = {t0: performance.now(), from: {c: c.c, h: c.h, yaw: c.yaw, pit: c.pit}, to: t};
   redraw();
 }
-function scene(o) { sc = Object.assign({kind: S.kind, deep: false, sel: null, side: null, near: null, miss: null, solo: false, play: null, label: "", t0: performance.now()}, o); $("lead").innerHTML = ""; redraw(); }
+function scene(o) { gridOff(); sc = Object.assign({kind: S.kind, deep: false, sel: null, side: null, near: null, miss: null, solo: false, play: null, label: "", t0: performance.now()}, o); $("lead").innerHTML = ""; redraw(); }
 /* 選んだ部位（と一緒に動くもの）が入るように寄る */
 function focusOn(ids, move, view) {
   if (!M) return;
@@ -215,7 +261,7 @@ function focusOn(ids, move, view) {
   c.yaw = keep[0]; c.pit = keep[1]; aim(to);
 }
 /* 背中側にあるものは、後ろから見せる */
-const BACK = new Set("isp tmin ssp trap lats rhMaj rhMin triceps gmax gmed gmin piri gemS obtI gemI quadF ql es spi subo semiM semiT bf tibP perB scapula sacrum coccyx mastoid".split(" "));
+const BACK = new Set("isp tmin ssp trap lats rhMaj rhMin triceps gmax gmed gmin piri gemS obtI gemI quadF ql es spi subo semiM semiT bf tibP perB scapula sacrum coccyx mastoid jCV jFA jSI jST".split(" "));
 const sideView = id => BACK.has(id) ? "back" : "front";
 function views(on) {
   const v = $("views"); v.hidden = !on || !M; if (v.hidden) return;
@@ -242,27 +288,37 @@ cv.addEventListener("pointermove", e => {
   }
   pts.set(e.pointerId, now); redraw();
 });
-const lift = e => { pts.delete(e.pointerId); if (e.type === "pointerup" && gest && !gest.moved && !pts.size) tap(e.clientX, e.clientY); if (!pts.size) { if (gest && gest.moved && !$("views").hidden) views(cur && !cur.ask ? "card" : true); gest = null; } };
+const lift = e => { pts.delete(e.pointerId); if (e.type === "pointerup" && gest && !gest.moved && !pts.size) tap(e.clientX, e.clientY); if (!pts.size) { if (gest && gest.moved && !$("views").hidden) views(cur && !cur.ask && !cur.list ? "card" : true); gest = null; } };
 cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
 new ResizeObserver(redraw).observe(cv);
-function hit(x, y, any) { const r = cv.getBoundingClientRect(); return M && M.pick(x - r.left, y - r.top, sc, poseNow(performance.now()).P, any); }
+function hit(x, y, any) {
+  const r = cv.getBoundingClientRect();
+  if (M && sc.dots) { const d = dots(poseNow(performance.now()).P).map(d => ({...d, far: Math.hypot(d.x - x + r.left, d.y - y + r.top)})).sort((a, b) => a.far - b.far)[0]; return d.far < 30 ? {id: d.id, side: d.side, kind: "j"} : null; }
+  return M && M.pick(x - r.left, y - r.top, sc, poseNow(performance.now()).P, any);
+}
 let toastT = 0;
 function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 1800); }
 
 /* ---------- 出題 ---------- */
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const does = k => [...MUSCLES[k].mv, ...(MUSCLES[k].also || [])];   // also = 表示はしないが実際に起こす動き。誤答から外すためだけに使う
+const KIN = {knee: ["lExt", "lAbd", "lER"], ankle: ["oAdd", "oAbd"], forearm: ["wFlex", "wExt", "wRad"]};
 function options(id, w) {
+  if (S.kind === "moves") {   // 同じ所の動きどうしで選ばせる。似た別の場所の動きは並べない
+    const g = LISTS.moves.map(l => l[1]).find(l => l.includes(id)).filter(k => k !== id);
+    return mix([id, ...mix(g), ...mix(KIN[MOVES[id].g] || [])].slice(0, 4));
+  }
   const ids = mix(Object.keys(DB[S.kind]).filter(k => k !== id));
   // 動きから筋肉を当てるときは、同じ動きを起こす筋肉を誤答に入れない
   const main = w === 1 && S.kind === "muscles" && item(id).mv[0], ok = ids.filter(k => !main || !does(k).includes(main)), r = item(id).r, near = k => item(k).r === r || (r === "hipdeep" && item(k).r === "hip");
   return mix([id, ...[...ok.filter(near), ...ok.filter(k => !near(k))].slice(0, 3)]);
 }
+const first = id => S.kind === "moves" ? +isPlane(id) : S.kind === "joints" ? +!item(id).x : 0;   // 3つの面と、課題の8つの関節を先に
 function pick10() {
-  const t = today(), all = mix(Object.keys(DB[S.kind]).flatMap(id => [1, 2, 3].filter(w => !S.mode || w === S.mode).map(w => ({id, w}))));
+  const t = today(), all = mix(Object.keys(DB[S.kind]).flatMap(id => ways(id).filter(w => !S.mode || w === S.mode).map(w => ({id, w}))));
   const r = q => rec(q.id, q.w), due = all.filter(q => r(q) && r(q).d <= t).sort((a, b) => r(a).n - r(b).n), rest = all.filter(q => r(q) && r(q).d > t).sort((a, b) => r(a).d - r(b).d);
   // はじめての出し方：もう始めた部位の残りを先に。1つを3方向から固める
-  const fresh = all.filter(q => !r(q)).sort((a, b) => lv(b.id) - lv(a.id)), out = [];
+  const fresh = all.filter(q => !r(q)).sort((a, b) => first(b.id) - first(a.id) || lv(b.id) - lv(a.id)), out = [];
   for (const q of [...due.slice(0, 6), ...fresh, ...due.slice(6), ...rest]) { if (out.length < 10 && !out.some(o => o.id === q.id)) out.push(q); }
   return mix(out);
 }
@@ -272,41 +328,111 @@ let run = null, cur = null, wait = 0, trail = [], lastLink = [0, null];
 const sheet = (h, c = "") => { $("sheet").className = c; $("sheet").innerHTML = h; };
 function headHome() {
   const all = Object.keys(DB[S.kind]);
-  $("head").innerHTML = `<div class="kinds">${Object.keys(DB).map(k => `<button data-kind="${k}" class="${k === S.kind ? "on" : ""}" aria-pressed="${k === S.kind}">${LABEL[k]}</button>`).join("")}</div><div id="count" title="3つの出し方すべてで当てた数">覚えた <b>${all.filter(done).length}</b> / ${all.length}</div>`;
+  $("head").innerHTML = `<div class="kinds k4">${Object.keys(DB).map(k => `<button data-kind="${k}" class="${k === S.kind ? "on" : ""}" aria-pressed="${k === S.kind}">${LABEL[k]}</button>`).join("")}</div><div id="count" title="すべての出し方で当てた数"><b>${all.filter(done).length}</b> / ${all.length}</div>`;
 }
 const headRun = () => $("head").innerHTML = `<button id="quit" data-do="home">やめる</button><div id="bar"><i style="width:${run.i / run.q.length * 100}%"></i></div><div id="count">${run.i + 1} / ${run.q.length}</div>`;
 const SRC = `<p class="src">形：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（加工して使用）</p>`;
-const modes = () => `<p class="hint">${S.kind === "bones" ? "象牙色の骨" : "赤い筋肉と象牙色の骨"}を押すと、くわしく見られます。<br><b>緑の文字</b>も押せます。灰色の頭と手は範囲外です。</p><div class="modes">${MODE.map((m, i) => `<button data-mode="${i}" class="${S.mode === i ? "on" : ""}" aria-pressed="${S.mode === i}">${m}</button>`).join("")}</div><button class="big" data-do="start">クイズを始める（10問）</button>${SRC}`;
+const HINT = {bones: "象牙色の骨を押すと、くわしく見られます。", muscles: "赤い筋肉と象牙色の骨を押すと、くわしく見られます。", joints: "橙の丸が関節です。押すと、くわしく見られます。"};
+const planeRow = on => `<div class="pl">${Object.entries(PLANES).map(([id, p]) => `<button class="${p.k}${on === id ? " on" : ""}" data-plane="${id}">${rb(MOVES[id].n)}</button>`).join("")}</div>`;
+function modes() {
+  const k = S.kind, ms = MODES[k], g = LISTS.moves.slice(1), gi = Math.max(0, g.findIndex(l => l[1].includes(S.grp)));
+  if (!ms[S.mode]) S.mode = 0;
+  const top = k === "moves" ? `<p class="hint">まず3つの面。次に、体の場所ごとの動き。</p>${planeRow()}<div class="chips" id="grp">${g.map((l, i) => `<button data-grp="${i}" class="${i === gi ? "on" : ""}">${rb(l[0].replace(/^\d+ /, ""))}</button>`).join("")}</div><div class="chips">${g[gi][1].map(id => `<button data-go="moves.${id}">${rb(MOVES[id].n)}</button>`).join("")}</div>`
+    : `<p class="hint">${HINT[k]}<br>一覧からも選べます。</p>`;
+  return top + `<div class="modes${ms.length > 4 ? " m5" : ""}">${ms.map((m, i) => `<button data-mode="${i}" class="${S.mode === i ? "on" : ""}" aria-pressed="${S.mode === i}">${m}</button>`).join("")}</div><div class="row"><button class="side" data-do="list">一覧</button><button class="big" data-do="start">クイズを始める（10問）</button></div>${k === "moves" ? "" : SRC}`;
+}
 function home() {
   clearTimeout(wait); run = cur = null; trail = []; headHome();
-  scene({}); aim({...ALL, yaw: 0, pit: 0}, true); sheet(modes(), "home"); views(true);
+  scene({dots: S.kind === "joints"}); aim({...ALL, yaw: 0, pit: 0}, true); sheet(modes(), "home"); views(true);
+}
+/* 一覧。課題の用紙の順に、全部を並べる。丸は当てた出し方の数 */
+function list() {
+  clearTimeout(wait); run = null; trail = []; cur = {list: true}; headHome(); scene({dots: S.kind === "joints"}); aim({...ALL, yaw: 0, pit: 0}, true); views(true);
+  sheet(`<div class="scroll">${LISTS[S.kind].map(([t, ids]) => `<p class="sec">${rb(t)}　${ids.length}</p><div class="wrap">${ids.map(id => `<button data-go="${S.kind}.${id}">${rb(item(id).n)}<small aria-label="${ways(id).length}のうち${lv(id)}">${"●".repeat(lv(id))}${"○".repeat(ways(id).length - lv(id))}</small></button>`).join("")}</div>`).join("")}</div><button class="big" data-do="home">戻る</button>`);
+}
+/* 4つの動きを並べて見せる（どの動きかを選ぶ問題）。先に何コマか描いておき、パラパラで動かす */
+let gridT = 0;
+function gridOff() { clearInterval(gridT); gridT = 0; const g = $("grid"); if (g.hidden) return; g.hidden = true; g.innerHTML = ""; cv.style.visibility = ""; if (M) redraw(); }
+function gridOn(ids) {
+  const g = $("grid"), N = 7, W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(W / 2 * dpr), ch = Math.round(H / 2 * dpr);
+  g.innerHTML = ids.map((id, i) => `<button class="ans" data-ans="${id}" aria-label="${i + 1}つ目の図"><canvas width="${cw}" height="${ch}"></canvas></button>`).join(""); g.hidden = false; cv.style.visibility = "hidden";
+  const film = ids.map(() => []), cs = [...g.querySelectorAll("canvas")].map(c => c.getContext("2d")), jobs = []; for (let f = 0; f < N; f++) ids.forEach((id, i) => jobs.push([id, i, f]));
+  const cam = Object.assign({}, M.cam);
+  const shoot = () => { if (g.hidden || !cs[0].canvas.isConnected) return; const [id, i, f] = jobs.shift(), a = shape(id), u = f / (N - 1);
+    Object.assign(M.cam, isPlane(id) ? {c: ALL.c, h: ALL.h * 1.1, yaw: -34, pit: 14} : frameOf(a)); M.draw({kind: "bones", plane: isPlane(id) ? PLANES[id].k : null}, isPlane(id) ? Model.REST : Model.pose(a, u * u * (3 - 2 * u)), null);
+    const c = document.createElement("canvas"); c.width = cw; c.height = ch; c.getContext("2d").drawImage(cv, 0, 0, cw, ch); film[i][f] = c; Object.assign(M.cam, cam); if (!f) cs[i].drawImage(c, 0, 0); if (jobs.length) requestAnimationFrame(shoot); };
+  shoot(); const t0 = performance.now();
+  gridT = setInterval(() => { if (jobs.length) return; const p = ((performance.now() - t0) / 2400) % 1, f = calm.matches ? N - 1 : Math.min(N - 1, Math.max(0, Math.round((p - .1) / .5 * (N - 1)))); film.forEach((l, i) => { cs[i].clearRect(0, 0, cw, ch); cs[i].drawImage(l[f], 0, 0); }); }, 70);
 }
 /* 問題を出す。w 1 = 動きから / 2 = 名前から / 3 = 場所から */
 function open(id, w) {
   cur = {id, w, good: true, t0: performance.now(), ask: true}; clearTimeout(wait);
-  const it = item(id), opts = options(id, w), mu = S.kind === "muscles";
+  const it = item(id), mu = S.kind === "muscles", jo = S.kind === "joints";
+  if (S.kind === "moves") return openMove(id, w);
+  const opts = options(id, w);
   const btn = () => `<div class="two">${opts.map(k => `<button class="ans" data-ans="${k}">${rb(item(k).n)}</button>`).join("")}</div>`, tail = `<button class="look" data-do="look">答えを見る</button>`, pace = run ? `<div id="pace"><i></i></div>` : "";
   if (w === 1) {
     const mv = mu ? it.mv[0] : it.m || TOUCH[id].d[0][0];
-    sheet(pace + `<p class="ask"><small>${mu ? "この動きで、主に働く筋肉は？" : "どの骨？"}</small>${rb(mu ? MOVES[mv].p : it.q)}</p>` + btn() + tail); views(false);
+    sheet(pace + `<p class="ask"><small>${mu ? "この動きで、主に働く筋肉は？" : jo ? "どの関節？" : "どの骨？"}</small>${rb(mu ? MOVES[mv].p : it.q)}</p>` + btn() + tail); views(false);
+    if (jo) { const r = REGION[it.r], v = Model.VIEW[Model.RIG[mv].c[0]]; scene({play: mv}); return aim({c: [r[0], r[1], 8], h: r[2] * 1.3, yaw: v[0], pit: v[1]}); }
     scene({play: mv}); aim({...ALL, yaw: Model.VIEW[Model.RIG[mv].c[0]][0], pit: Model.VIEW[Model.RIG[mv].c[0]][1]}, true);
     focusOn(mu ? Object.keys(BONES).filter(k => near(k, mv)) : TOUCH[id].d[0][1].filter(k => BONES[k]).concat(id), mv, Model.RIG[mv].c[0]);
   } else if (w === 2) {
     sheet(pace + `<p class="ask name">${rb(it.n)}</p><p class="ask"><small>どこ？ 図の上で押す（なぞると回る）</small></p>` + tail);
     const r = REGION[it.r], back = BACK.has(id);
-    scene({deep: mu && !!M && M.partsOf(id).some(p => p.deep)}); aim({c: [r[0], r[1], 8], h: r[2], yaw: back ? 180 : 0, pit: 0}); views(true);
+    scene({dots: jo, deep: mu && !!M && M.partsOf(id).some(p => p.deep)}); aim({c: [r[0], r[1], 8], h: r[2], yaw: back ? 180 : 0, pit: 0}); views(true);
   } else {
     sheet(pace + `<p class="ask">ここの名前は？</p>` + btn() + tail); views(false);
+    if (jo) { scene({sel: id, side: "R", label: "？", hl: {joints: [id]}}); return aimJoint(id); }
     scene({sel: id, side: "R", solo: mu, label: "？"}); focusOn([id], null, sideView(id));
   }
 }
+/* 関節に寄る */
+function aimJoint(id, m) {
+  if (m && DB.moves[m]) return aim(BACK.has(id) && MOVES[m].g !== "trunk" && MOVES[m].g !== "pelvis" ? frameOf(m, [160, 4]) : frameOf(m));
+  const it = item(id), r = REGION[it.r], v = m ? Model.VIEW[Model.RIG[m].c[0]] : BACK.has(id) ? [160, 4] : [-14, 6], d = FACES[id].dots[0].slice(2), wide = ["jCS", "jCV", "jFA", "jST"].includes(id);
+  aim(m ? {c: [Model.RIG[m].c[1], Model.RIG[m].c[2], 8], h: Math.max(44, Model.RIG[m].c[3] * 1.05), yaw: BACK.has(id) && Math.abs(v[0]) < 50 ? 160 : v[0], pit: v[1]} : {c: wide ? [r[0], id === "jFA" ? 118 : r[1], 8] : d, h: id === "jFA" ? 82 : wide ? 50 : 34, yaw: v[0], pit: v[1]});
+}
+/* 動きの全体が入る枠。場所ごとに、入れる骨を決めておく */
+const FRAME = {scap: "scapula clavicle humerus thoracic", trunk: "skull ilium thoracic", pelvis: "ilium lumbar thoracic", chest: "skull ribs lumbar", neck: "skull cervical clavicle", shoulder: "humerus hand scapula thoracic", wrist: "hand radius", forearm: "hand radius", hip: "femur tarsals toes ilium lumbar", knee: "femur tibia tarsals toes", ankle: "tarsals toes metatarsals", foot: "tarsals toes metatarsals"};
+function frameOf(a, view) {
+  const g = MOVES[a.replace("*", "")].g, [yaw, pit] = view || Model.VIEW[Model.RIG[a].c[0]], c = M.cam, keep = [c.yaw, c.pit]; c.yaw = yaw; c.pit = pit;
+  const b = M.fit(FRAME[g].split(" ").flatMap(k => M.partsOf(k, Model.isBoth(a) ? null : "R")), a, false, ["ankle", "foot"].includes(g) ? 1.5 : 1.12, 34); c.yaw = keep[0]; c.pit = keep[1];
+  return {c: b.c, h: b.h, yaw, pit};
+}
+/* 動きの問題 */
+const PLN = {S: "矢状面", F: "前額面", H: "水平面", X: "いくつかの面が混ざる"};
+function openMove(id, w) {
+  const pace = run ? `<div id="pace"><i></i></div>` : "", tail = `<button class="look" data-do="look">答えを見る</button>`, pl = isPlane(id), a = shape(id);
+  const two = o => `<div class="two">${o.map(([k, t]) => `<button class="ans" data-ans="${k}">${rb(t)}</button>`).join("")}</div>`, watch = o => { scene({play: a, both: Model.isBoth(a), ...o}); aim(frameOf(a), true); };
+  views(false);
+  if (w === 1) {
+    sheet(pace + `<p class="ask">${pl ? "この面の名前は？" : `<small>${rb(GROUPS[MOVES[id].g])}の動き</small>この動きの名前は？`}</p>` + two(options(id, w).map(k => [k, MOVES[k].g === MOVES[id].g ? MOVES[k].n : full(k)])) + tail);
+    if (pl) { scene({plane: PLANES[id].k}); aim({...ALL, yaw: -34, pit: 14}, true); } else watch({hl: {bones: movers(id)}});
+  } else if (w === 2) {
+    sheet(pace + `<p class="ask name">${rb(full(id))}</p><p class="ask"><small>どれ？ 図を押す</small></p>` + tail); scene({}); if (M) gridOn(options(id, w));
+  } else if (w === 3) {
+    cur.right = PLANE_OF[id]; sheet(pace + `<p class="ask"><small>どの面の動き？</small>${rb(full(id))}</p>` + two(["H", "S", "F", "X"].map(k => [k, PLN[k]])) + tail); watch({hl: {bones: movers(id)}});
+  } else {
+    const ch = CHAIN[id], k = 1 + (Math.random() * (ch.length - 1) | 0), t = ch[k][1], mine = ch.filter((s, i) => i > k).map(s => s[1]), g = MOVES[id].g;
+    const rest = mix(Object.keys(CHAIN).filter(m => MOVES[m].g !== g).flatMap(m => CHAIN[m].slice(1).map(s => s[1]))).filter(x => !ch.some(s => s[1] === x));
+    const o = [...new Set([...mix(mine), ...rest])].slice(0, 3); cur.right = "1"; cur.step = k;
+    sheet(pace + `<p class="ask"><small>${rb(full(id))}。次に起こるのは？</small></p><ol class="seqd">${ch.slice(0, k).map((s, i) => `<li>${NUM[i]} ${rb(s[1])}</li>`).join("")}<li><b>${NUM[k]} ？</b></li></ol>` + two(mix([["1", t], ...o.map((x, i) => ["n" + i, x])])) + tail);
+    scene({play: a, both: Model.isBoth(a), skew: Model.isSkew(a), cuts: [0, ...ch.map(s => s[0])], step: k - 1, at: k - 1, hl: light(ch[k - 1])}); aim(frameOf(a), true);
+  }
+}
+const movers = id => CHAIN[id] ? CHAIN[id][0][2] : [];
+/* 流れの1段で色をつけるもの */
+const light = s => ({bones: s[2], joints: s[3].filter(j => JOINTS[j]), muscles: s[4].map(t => { const m = t.match(/^(~?)(\w+)(?::(\w))?(!?)$/); return {id: m[2], part: m[3], hold: !!m[1], opp: !!m[4]}; })});
+const PARTN = {"trap:u": "の上", "trap:m": "の真ん中", "trap:l": "の下", "delt:a": "の前", "delt:m": "の真ん中", "delt:p": "の後ろ", "pec:u": "の上", "pec:l": "の下"};
+const muscleText = t => { const m = t.match(/^(~?)(\w+)(?::(\w))?(!?)$/); return (m[4] ? "反対側の" : "") + rbl(MUSCLES[m[2]].n) + (m[3] ? PARTN[m[2] + ":" + m[3]] : "") + (m[1] ? "（伸びて支える）" : ""); };
 /* その動きで動く骨（筋肉の問題の寄りに使う） */
 const near = (bone, mv) => TOUCH[bone].d.some(d => d[0] === mv);
 
 function answer(btn) {
   if (!cur || !cur.ask) return; cur.ask = false;
-  const ms = performance.now() - cur.t0, good = btn.dataset.ans === cur.id, c = cur; cur.good = good;
-  document.querySelectorAll("[data-ans]").forEach(b => b.classList.add(b.dataset.ans === cur.id ? "ok" : b === btn ? "ng" : "off"));
+  const ms = performance.now() - cur.t0, right = cur.right || cur.id, good = btn.dataset.ans === right, c = cur; cur.good = good;
+  document.querySelectorAll("[data-ans]").forEach(b => b.classList.add(b.dataset.ans === right ? "ok" : b === btn ? "ng" : "off"));
   finish(ms); wait = setTimeout(() => cur === c && after(good ? "正解" : "答えはこれ", ms), good ? 420 : 1000);
 }
 function finish(ms) {
@@ -317,14 +443,81 @@ function finish(ms) {
 function after(word, ms, miss) {
   if (run && cur.good) {
     const it = item(cur.id), c = cur;
-    sheet(`<p class="verdict"><i>○</i>${word}　${(ms / 1000).toFixed(1)}秒</p><h2 class="name">${rb(it.n)}</h2><p class="act">${rb(it.a)}</p><button class="sub" data-do="card">くわしく見る</button>`);
+    sheet(`<p class="verdict"><i>○</i>${word}　${(ms / 1000).toFixed(1)}秒</p><h2 class="name">${rb(nm(cur.id))}</h2><p class="act">${rb(cur.w === 3 && S.kind === "moves" ? PLN[cur.right] : cur.step ? NUM[cur.step] + " " + CHAIN[cur.id][cur.step][1] : it.a || it.p)}</p><button class="sub" data-do="card">くわしく見る</button>`);
     wait = setTimeout(() => cur === c && next(), 1500);
   } else card(word, miss);
 }
+const foot = () => `<div class="foot">${trail.length ? `<button class="back" data-do="back">‹ 前へ</button>` : ""}<button class="big" data-do="${run && !trail.length ? "next" : "close"}">${trail.length ? (run ? "問題に戻る" : "閉じる") : run ? (run.i === run.q.length - 1 ? "結果を見る" : "次へ") : "閉じる"}</button></div>`;
+const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
+const headCard = word => `<p class="verdict">${cur.peek ? "" : cur.good ? "<i>○</i>" : "<i>×</i>"}${word || ""}</p><div class="top"><h2 class="name">${rb(nm(cur.id))}</h2>${run ? "" : `<button class="close" data-do="close" aria-label="閉じる">✕</button>`}</div>`;
+const flow = m => DB.moves[m] ? `<button class="sub" style="text-align:left;height:44px" data-go="moves.${m}">${rb(full(m))}の流れを、順に見る ›</button>` : "";
+/* 関節の説明 */
+function cardJoint(word) {
+  const id = cur.id, it = item(id), me = "joints." + id, tx = t => rbl(t, me);
+  sheet(`<div class="scroll">${headCard(word)}<p class="act">${tx(it.a)}</p><p class="sec">ここで起こる動き</p><div class="chips"><button data-play="-1" class="on">場所</button>${it.mv.map((k, i) => `<button data-play="${i}">${rb(full(k))}</button>`).join("")}</div><div id="chain"></div>
+    <dl>${row("つくる骨", id === "jWr" ? tx("橈骨") + "・手首の小さな骨" : id === "jSub" ? "距骨・踵骨（どちらも" + tx("足根骨") + "）" : it.of.map(k => tx(BONES[k].n)).join("・"))}${row("形と場所", tx(it.s))}${row("触ってみる", tx(it.t))}${row("悪くなると", tx(it.b))}${it.x ? row("範囲", "課題④の8つには入っていない。課題②の動きを覚えるために足した。") : ""}</dl></div>${foot()}`);
+  cur.word = word; link(-1); views("card");
+}
+/* 動きの説明：骨・関節・筋肉の流れを、段に分けて見せる */
+function cardMove(word) {
+  const id = cur.id, it = item(id), ch = CHAIN[id], pk = PLANE_OF[id], pid = Object.keys(PLANES).find(k => PLANES[k].k === pk), names = (l, f) => l.length ? l.map(f).join("、") : "―";
+  const rows = s => `<dl class="trio"><div style="--c:#5494d6"><dt>骨</dt><dd>${names(s[2], k => BONES[k] ? rbl(BONES[k].n) : rb(OTHER[k]))}</dd></div><div style="--c:#f99a1c"><dt>関節</dt><dd>${names(s[3], k => rbl(JOINTS[k] ? JOINTS[k].n : k))}</dd></div><div style="--c:#db2117"><dt>筋肉</dt><dd>${names(s[4], muscleText)}</dd></div></dl>`;
+  sheet(`<div class="scroll">${headCard(word)}<p class="act">${rbl(it.p)}${pid ? `<button class="tag" data-go="moves.${pid}">${rb(MOVES[pid].n)}</button>` : ""}</p>
+    <div class="steps"><button data-step="-1">通し</button>${ch.map((s, i) => `<button data-step="${i}">${i + 1}</button>`).join("")}</div>
+    <div class="stk">${ch.map((s, i) => `<div data-s="${i}"><h3>${NUM[i]} ${rb(s[1])}</h3><p>${rbl(s[5])}</p>${rows(s)}</div>`).join("")}</div>
+    <p class="note">段の順番は、どこが先に大きく動くかの目安です。実際は重なって動きます。</p>
+    ${id === "lER" || id === "lIR" ? `<div class="chips"><button data-pose="${id}" class="on">立った形</button><button data-pose="${id}*">膝を曲げた形（課題の図）</button></div><p class="note">外旋・内旋は、ももの骨がどちらへ回るかで決まります。膝を曲げると、外旋では足先が内へ、内旋では足先が外へ動きます。課題の用紙の図は、足先の向きがこれと逆に見えます。講師に確かめてください。</p>` : ""}
+    <dl>${row("反対の動き", PAIR[id] && `<button class="go" data-go="moves.${PAIR[id]}">${rb(full(PAIR[id]))}</button>`)}${row("面", pid ? rb(MOVES[pid].n) + "。" + PLANES[pid].ax + "のまわりに動く。" + (["wRad", "wUln", "fSup", "fPro"].includes(id) ? "腕を下ろし、手のひらを前へ向けた姿勢で数える。" : "") : "いくつかの面が混ざる。")}${row("自分の体で", rbl(it.t))}${row("一緒に動く", rbl(it.w))}${row("悪くなると", rbl(it.b))}</dl></div>${foot()}`);
+  cur.word = word; link(cur.step ?? -1); views("card");
+}
+function playStep(i) {
+  const id = cur.id, ch = CHAIN[id], a = cur.pose || shape(id); lastLink = [i];
+  scene({play: a, both: Model.isBoth(a), skew: Model.isSkew(a), cuts: [0, ...ch.map(s => s[0])], step: i, at: null, hl: light(ch[Math.max(0, i)])});
+  document.querySelectorAll("[data-step]").forEach(b => b.classList.toggle("on", +b.dataset.step === i));
+  stepTo(Math.max(0, i)); aim(frameOf(a));
+}
+/* いま見せている段に、色と説明を合わせる */
+function stepTo(i) {
+  sc.at = i; if (!cur || cur.ask || !CHAIN[cur.id]) return; sc.hl = light(CHAIN[cur.id][i]);
+  document.querySelectorAll("[data-s]").forEach(e => e.classList.toggle("on", +e.dataset.s === i));
+  document.querySelectorAll("[data-step]").forEach(b => b.classList.toggle("now", sc.step < 0 && +b.dataset.step === i));
+}
+/* 3つの面：面と軸を見て、その面の動きを続けて見る */
+const AXIS = {neck: ["T1", "C5"], trunk: ["pe", "L3"], pelvis: ["", "pe"], chest: ["L1", "T9"], shoulder: ["scapR", "shR"], hip: ["pe", "hipR"], knee: ["femR", "kneeR"], ankle: ["tibR", "ankR"], foot: ["tibR", "ankR"]};
+function cardPlane(word) {
+  const id = cur.id, it = item(id), p = PLANES[id];
+  sheet(`<div class="scroll">${headCard(word)}${planeRow(id)}<p class="act">${rb(it.p)}</p><p class="sec">この面で起こる動き（自動で次へ進む）</p><div class="chips" id="seq"><button data-play="-1">面だけ</button>${p.seq.map((k, i) => `<button data-play="${i}">${rb(full(k))}</button>`).join("")}</div><div id="chain"></div>
+    <dl>${row("たとえると", rb(it.t))}${row("回る軸", p.ax)}${row("見分け方", p.say)}${row("動きの名前", rb(it.w))}</dl></div>
+    ${run ? foot() : `<div class="foot">${trail.length ? `<button class="back" data-do="back">‹ 前へ</button>` : `<button class="back" data-do="close">閉じる</button>`}<button class="big" data-do="planes">3つの面をテスト（10問）</button></div>`}`);
+  cur.word = word; link(-1); views("card");
+}
+function playSeq(i) {
+  const p = PLANES[cur.id]; lastLink = [i]; scene({plane: p.k, seq: p.seq, seqI: i}); sc.hold = i;
+  if (i >= 0) return showSeq(true);
+  document.querySelectorAll("#seq button").forEach((b, k) => b.classList.toggle("on", !k)); $("chain").innerHTML = `<p class="chain">${rb(MOVES[cur.id].n)}は、${rb(MOVES[cur.id].p)}。動きを押すと、順に再生します。</p>`;
+  aim({...ALL, yaw: -34, pit: 14});
+}
+const PVIEW = {S: [-50, 8], F: [-20, 8], H: [-26, 34]};
+function showSeq() {
+  const id = sc.seq[sc.seqI], a = shape(id), k = sc.plane; sc.play = a; sc.t0 = performance.now(); sc.both = Model.isBoth(a); sc.hl = {bones: [...new Set(CHAIN[id].flatMap((s, i) => i ? [] : s[2]))]}; sc.axis = AXIS[MOVES[id].g];
+  const f = frameOf(a, PVIEW[k]); aim({...f, h: Math.max(["ankle", "foot"].includes(MOVES[id].g) ? 58 : 100, f.h)});
+  $("chain").innerHTML = `<p class="chain"><b>${rb(full(id))}</b>　${rb(MOVES[id].p)}</p>${flow(id)}`;
+  document.querySelectorAll("#seq button").forEach((b, i) => { const on = i === sc.seqI + 1; b.classList.toggle("on", on); if (on) b.parentNode.scrollTo({left: b.offsetLeft - b.parentNode.offsetLeft - 60, behavior: "smooth"}); });
+}
+function linkJoint(i) {
+  const id = cur.id, it = item(id), m = i < 0 ? null : it.mv[i]; lastLink = [i];
+  $("chain").innerHTML = m ? `<p class="chain">${rbl(MOVES[m].p)}。${m === "siN" ? rbl(MOVES[m].w) : ""}</p>${flow(m)}` : `<p class="chain">橙が、骨どうしの合わさる所。陰にある所も透かして見せています。</p>`;
+  scene({sel: id, side: cur.side || "R", both: m && Model.isBoth(m), label: it.n, play: m, hl: {joints: [id], bones: it.of}}); aimJoint(id, m);
+}
+function planeTest() {
+  S.kind = "moves"; const mv = mix(Object.values(PLANES).flatMap(p => mix(p.seq).slice(0, 2))), x = mix(Object.keys(PLANES).flatMap(k => PLANES[k].seq).filter(k => !mv.includes(k))).slice(0, 1);
+  begin([...mix(Object.keys(PLANES)).map(id => ({id, w: 1})), ...[...mv, ...x].map(id => ({id, w: 3}))]);
+}
 function card(word, miss) {
   clearTimeout(wait);
+  if (S.kind === "joints" || S.kind === "moves") { if (run) headRun(); else headHome(); return S.kind === "joints" ? cardJoint(word) : isPlane(cur.id) ? cardPlane(word) : cardMove(word); }
   const id = cur.id, it = item(id), T = TOUCH[id], mu = S.kind === "muscles";
-  const me = S.kind + "." + id, tx = t => rbl(t, me), row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "", names = a => a.slice(0, 6).map(k => tx(MUSCLES[k].n)).join("、");
+  const me = S.kind + "." + id, tx = t => rbl(t, me), team = TEAMS.find(t => t[1].includes(id)), names = a => a.slice(0, 6).map(k => tx(MUSCLES[k].n)).join("、");
   if (run) headRun(); else headHome();
   const mark = cur.peek ? "" : cur.good ? "<i>○</i>" : "<i>×</i>";
   // 同じ名前の関節に相手の骨が複数あるとき（股関節など）は1行にまとめる
@@ -334,25 +527,25 @@ function card(word, miss) {
   sheet(`<div class="scroll"><p class="verdict">${mark}${word || ""}</p><div class="top"><h2 class="name">${rb(it.n)}</h2>${run ? "" : `<button class="close" data-do="close" aria-label="閉じる">✕</button>`}</div><p class="act">${tx(it.a)}</p>
     <p class="sec">${mu ? "縮むと、どう動くか" : "動かすと、一緒に動く骨"}</p>
     <div class="chips">${chips.map((k, i) => `<button data-play="${i}" class="${i ? "" : "on"}">${rb(full(k))}</button>`).join("")}</div><div id="chain"></div>
-    <dl>${row("触ってみる", tx(T.t))}${row("形と場所", tx(T.s))}${row("数", tx(T.c))}
-    ${mu ? row("仲間の筋肉", names(LEADS[it.mv[0]].filter(k => k !== id))) : row("つながる所", joints && `<ul class="links">${joints}</ul>`)}${row("悪くなると", tx(it.b || MOVES[chips[0]].b))}</dl></div>
-    <div class="foot">${trail.length ? `<button class="back" data-do="back">‹ 前へ</button>` : ""}<button class="big" data-do="${run && !trail.length ? "next" : "close"}">${trail.length ? (run ? "問題に戻る" : "閉じる") : run ? (run.i === run.q.length - 1 ? "結果を見る" : "次へ") : "閉じる"}</button></div>`);
+    <dl>${row("まとめた名", team ? rb(team[0]) + "（" + team[2] + "）：" + team[1].map(k => tx(MUSCLES[k].n)).join("、") : it.team && rb(it.team))}${row("触ってみる", tx(T.t))}${row("形と場所", tx(T.s))}${row("数", tx(T.c))}
+    ${mu ? row("仲間の筋肉", names(LEADS[it.mv[0]].filter(k => k !== id))) : row("つながる所", joints && `<ul class="links">${joints}</ul>`)}${row("悪くなると", tx(it.b || MOVES[chips[0]].b))}</dl></div>${foot()}`);
   cur.word = word; cur.miss = miss; link(0, miss); views("card");
 }
 /* 選んだ部位から、連動する骨を近い順にたどる */
 function link(i, miss) {
+  if (S.kind === "joints") return linkJoint(i); if (S.kind === "moves") return isPlane(cur.id) ? playSeq(i) : playStep(i);
   const id = cur.id, side = cur.side || "R", me = S.kind + "." + id, tx = t => rbl(t, me); lastLink = [i, miss];
   if (S.kind === "muscles") {
     const m = item(id).mv[i], bones = Object.keys(BONES).filter(k => near(k, m));
-    $("chain").innerHTML = `<p class="chain">${tx(MOVES[m].p)}。${tx(MOVES[m].w)}</p>`;
-    scene({sel: id, side, both: Model.isBoth(m), solo: true, miss, play: m, label: item(id).n});
+    $("chain").innerHTML = `<p class="chain">${tx(MOVES[m].p)}。${tx(MOVES[m].w)}</p>${flow(m)}`;
+    scene({sel: id, side, both: Model.isBoth(m) && !Model.isSkew(m), solo: true, miss, play: m, label: item(id).n});
     const v = Model.RIG[m].c[0];
     const deepHip = item(id).r === "hipdeep";   // 股関節の奥の小さな筋肉は、後ろから寄って見せる
     const view = deepHip ? "back" : BACK.has(id) && !["side", "top", "foot", "legs"].includes(v) ? "back" : !BACK.has(id) && v === "back" ? "q" : v;
     return focusOn(deepHip ? [id] : [id, ...bones.slice(0, 1)], m, view);
   }
   const [m, others, say] = TOUCH[id].d[i];
-  $("chain").innerHTML = `<p class="chain"><b>${rb(item(id).n)}</b>${others.map((k, j) => `<i>→</i><span class="n${Math.min(3, j + 1)}">${BONES[k] ? tx(boneName(k)) : rb(boneName(k))}</span>`).join("")}</p><p class="chain">${tx(say)}</p>`;
+  $("chain").innerHTML = `<p class="chain"><b>${rb(item(id).n)}</b>${others.map((k, j) => `<i>→</i><span class="n${Math.min(3, j + 1)}">${BONES[k] ? tx(boneName(k)) : rb(boneName(k))}</span>`).join("")}</p><p class="chain">${tx(say)}</p>${flow(m)}`;
   scene({sel: id, side, both: Model.isBoth(m), near: others, miss, play: m, label: item(id).n});
   // 選んだ骨が自分の陰に隠れない向きにする
   const v = Model.RIG[m].c[0], view = id === "mastoid" ? "side" : !BACK.has(id) && (v === "back" || v === "over") ? "q" : v;
@@ -366,28 +559,33 @@ function visit(kind, id, side) {
 }
 function back() {
   const t = trail.pop(); if (!t) return home();
-  S.kind = t.kind; cur = t.cur; card(cur.word || "", cur.miss);
+  S.kind = t.kind; if (t.cur.list) return list(); cur = t.cur; card(cur.word || "", cur.miss);
 }
 function begin(q) { run = {q, i: -1, score: 0, ms: [], missed: [], base: q.slice()}; next(); }
 function next() { clearTimeout(wait); trail = []; run.i++; if (run.i >= run.q.length) return result(); headRun(); open(run.q[run.i].id, run.q[run.i].w); }
 function tap(x, y) {
   const quiz = cur && cur.ask, h = hit(x, y, !quiz), id = h && h.id;
+  if (S.kind === "moves" && !cur && id) {   // 体を押すと、その場所の動きが並ぶ
+    const to = {scapula: "scap", clavicle: "scap", lumbar: "trunk", thoracic: "trunk", ribs: "chest", sternum: "chest", cervical: "neck", skull: "neck", mastoid: "neck", humerus: "shoulder", radius: "forearm", ulna: "forearm", hand: "wrist", femur: "hip", patella: "knee", tibia: "knee", fibula: "knee", tarsals: "ankle", metatarsals: "foot", toes: "foot"}[id] || "pelvis";
+    return group(LISTS.moves.slice(1).findIndex(l => MOVES[l[1][0]].g === to));
+  }
   if (cur && cur.w === 2 && cur.ask) {
     if (!id || !DB[S.kind][id]) return; cur.ask = false;
     const ms = performance.now() - cur.t0, good = id === cur.id, c = cur; cur.good = good; cur.side = good ? h.side : "R";
-    scene({sel: cur.id, side: cur.side, miss: good ? null : id, deep: sc.deep, label: item(cur.id).n}); finish(ms);
-    if (good) wait = setTimeout(() => cur === c && after("正解", ms), 450); else after(`青は <b>${rb(item(id).n)}</b>`, ms, id);
+    scene({sel: cur.id, side: cur.side, miss: good ? null : id, deep: sc.deep, label: item(cur.id).n, hl: S.kind === "joints" ? {joints: [cur.id]} : null}); finish(ms);
+    if (good) wait = setTimeout(() => cur === c && after("正解", ms), 450); else after(`${S.kind === "joints" ? "押したのは" : "青は"} <b>${rb(item(id).n)}</b>`, ms, id);
     return;
   }
   if (quiz || !id) return;   // 何もない所を押しても、説明は閉じない
-  const kind = h.kind === "m" ? "muscles" : "bones";
+  const kind = h.kind === "j" ? "joints" : h.kind === "m" ? "muscles" : "bones";
   if (!DB[kind][id]) return toast("灰色の所（頭・手の骨）は今回の範囲外です");
   if (cur && cur.id === id && S.kind === kind) return;
   visit(kind, id, h.side);
 }
+function group(i) { S.grp = LISTS.moves[i + 1][1][0]; save(); sheet(modes(), "home"); const g = $("grp"), b = g.querySelector(".on"); g.scrollLeft = b.offsetLeft - g.offsetLeft - 60; }
 function result() {
   cur = null; trail = []; headHome(); scene({}); aim({...ALL, yaw: 0, pit: 0}); views(false);
-  const m = [...new Set(run.missed)].map(k => rb(item(k).n)), av = run.ms.length ? (run.ms.reduce((a, b) => a + b) / run.ms.length / 1000).toFixed(1) : null;
+  const m = [...new Set(run.missed)].map(k => rb(nm(k))), av = run.ms.length ? (run.ms.reduce((a, b) => a + b) / run.ms.length / 1000).toFixed(1) : null;
   sheet(`<div class="score"><b>${run.score}</b><span>/ ${run.base.length}${av ? `　平均 ${av}秒` : ""}</span></div><p class="miss-list">${m.length ? "次も出します：" + m.join("、") : "全部当たり。日を空けてまた出します。"}</p>
     <button class="big" data-do="start">次の10問</button><button class="sub" data-do="share">同じ問題を送る</button><button class="sub" data-do="home">戻る</button>`);
 }
@@ -399,24 +597,30 @@ async function share(btn) {
   try { await navigator.clipboard.writeText(text + "\n" + url); btn.textContent = "リンクをコピーしました"; } catch (e) { prompt("このリンクを送ってください", url); }
 }
 function fromLink() {
-  const m = location.hash.match(/^#q=(bones|muscles)\.([\w.]+)$/); if (!m) return null;
-  const q = m[2].split(".").slice(0, 20).map(s => ({id: s.slice(0, -1), w: +s.slice(-1)})).filter(o => Object.hasOwn(DB[m[1]], o.id) && [1, 2, 3].includes(o.w));
+  const m = location.hash.match(/^#q=(bones|muscles|joints|moves)\.([\w.]+)$/); if (!m) return null;
+  const q = m[2].split(".").slice(0, 20).map(s => ({id: s.slice(0, -1), w: +s.slice(-1)})).filter(o => Object.hasOwn(DB[m[1]], o.id) && ways(o.id, m[1]).includes(o.w));
   return q.length ? {kind: m[1], q} : null;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.ans) return answer(b);
   if (d.go) { const [k, id] = d.go.split("."); return visit(k, id); }
+  if (d.plane) { if (cur && isPlane(cur.id)) { cur = {id: d.plane, peek: true}; return card(""); } return visit("moves", d.plane); }
+  if (d.grp) return group(+d.grp);
+  if (d.step) return playStep(+d.step);
+  if (d.pose) { cur.pose = d.pose; document.querySelectorAll("[data-pose]").forEach(x => x.classList.toggle("on", x === b)); return playStep(lastLink[0]); }
   if (d.kind) { S.kind = d.kind; save(); return home(); }
   if (d.mode) { S.mode = +d.mode; save(); document.querySelectorAll("[data-mode]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); return; }
   if (d.view) {
-    const inCard = cur && !cur.ask;
+    const inCard = cur && !cur.ask && !cur.list;
     if (d.view === "size") { $("sheet").classList.toggle("small"); requestAnimationFrame(() => { link(...lastLink); views("card"); }); return; }
-    if (d.view === "reset") link(...lastLink); else if (d.view[0] === "d") { sc.deep = d.view === "d1"; redraw(); } else aim({yaw: +d.view.slice(1), pit: 0}, true);
+    if (d.view === "reset") cur && !cur.list ? link(...lastLink) : home(); else if (d.view[0] === "d") { sc.deep = d.view === "d1"; redraw(); } else aim({yaw: +d.view.slice(1), pit: 0}, true);
     return views(inCard ? "card" : true);
   }
   if (d.play) { document.querySelectorAll("[data-play]").forEach(x => x.classList.toggle("on", x === b)); return link(+d.play); }
   if (d.do === "start") begin(pick10());
+  else if (d.do === "list") list();
+  else if (d.do === "planes") planeTest();
   else if (d.do === "gift") begin(gift.q);
   else if (d.do === "next") next();
   else if (d.do === "home") home();

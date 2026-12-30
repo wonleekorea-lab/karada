@@ -4,7 +4,7 @@
      肩甲骨 sx 外へ, sy 上へ, su 上へ回る   脚 hb 横へ, hf 前へ, hr 外へひねる, kn 膝, df つま先上げ, sp 足裏を内へ, fa つま先を内へ
      胴 p* 骨盤, l* 腰, t* 胸, n* 首（x 前へ / z 右へ / y 右へ回る）  br 息  be お腹をへこます */
 const Model = (() => {
-  const VIEW = {front:[0,0], q:[-28,8], q2:[-24,14], q3:[-34,14], side:[-66,5], back:[180,3], top:[0,62], mid:[-8,28], over:[0,60], fore:[-30,24], legs:[-10,16], foot:[-30,22]};
+  const VIEW = {front:[0,0], q:[-28,8], q2:[-24,14], q3:[-34,14], side:[-66,5], back:[180,3], top:[0,62], sac:[150,8], knee:[-20,8], mid:[-8,28], over:[0,60], fore:[-30,24], legs:[-10,16], foot:[-30,22]};
   const RIG = {
     sAdd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:12, Bsx:2}, b:{Bfl:-22, Bab:16, Bsx:-3.4}, o:["scap"], tr:["sc",-4,-1,0], two:1},
     sAbd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:0, Bsx:-2}, b:{Bfl:48, Bsx:6, tx:6}, o:["scap"], tr:["sc",-4,-1,0], two:1},
@@ -69,6 +69,23 @@ const Model = (() => {
     belly:{c:["side",2,110,70], h:["waist"], k:[], a:{be:-.6}, b:{be:1}, tr:["lu",0,7,8]},
   };
 
+  RIG.siN = {c:["sac",0,86,50], b:{si:11}};
+  /* 課題の図に合わせた形（名前の後ろに * ）。筋肉の説明用の形とは、始めの姿勢が違う */
+  RIG["aExt*"] = {...RIG.aExt, a:{}, b:{Rfl:-46, Rsx:-3}};
+  RIG["aAdd*"] = {...RIG.aAdd, a:{Rab:48, Rfl:4}};
+  RIG["lER*"] = {c:["knee",6,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:38}};
+  RIG["lIR*"] = {c:["knee",8,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:-34}};
+  Object.assign(RIG.sAdd.b, {tx:-5}); Object.assign(RIG.aIR.b, {Rsx:2}); Object.assign(RIG.lAdd.b, {pz:-3}); Object.assign(RIG.aHE.b, {tx:-3}); Object.assign(RIG.cRot.b, {Rsx:-2.5, Lsx:2}); Object.assign(RIG.cExt.b, {Bsx:-2}); Object.assign(RIG.cFlex.b, {Bsx:3});
+  /* 角度ごとの、動く時間（0〜1）。書いていない角度は最初から最後まで動く */
+  const WIN = {
+    sAdd:{tx:[.7,1]}, sAbd:{Bfl:[.2,1], tx:[.5,1]}, sURot:{Rsu:[.2,1]}, tFlex:{nx:[0,.35], tx:[.2,.62], lx:[.5,.88], px:[.8,1], Bfl:[.2,1]}, tExt:{nx:[0,.35], tx:[.2,.65], lx:[.55,.9], px:[.85,1]}, tSide:{nz:[0,.3], tz:[.15,.7], lz:[.6,1]}, tRot:{ty:[0,.85], ly:[.7,1]},
+    pAnt:{px:[0,.7], lx:[.25,.9], tx:[.8,1]}, pPost:{px:[0,.7], lx:[.25,.9], tx:[.8,1]}, pSide:{pz:[0,.7], lz:[.25,.9]}, pRot:{py:[0,.75], ly:[.2,.9], ty:[.75,1]},
+    cFlex:{tx:[0,.8], Bsx:[.65,1], Bfl:[.5,1]}, cExt:{tx:[0,.85], Bsx:[.7,1]}, cRot:{ty:[0,.85], Rsx:[.7,1], Lsx:[.7,1]}, cTwist:{ty:[0,.7], tz:[.45,1]}, nExt:{nx:[0,.85], tx:[.7,1]},
+    aFlex:{tx:[.8,1]}, aExt:{Rsx:[.5,1]}, "aExt*":{Rsx:[.5,1]}, aHF:{Rsx:[.4,1]}, aHE:{Rsx:[.4,1], tx:[.6,1]}, aIR:{Rsx:[.6,1]}, aER:{Rsx:[.6,1]},
+    lExt:{Rhf:[0,.75], px:[.5,.85], lx:[.7,1]}, lAbd:{Rhb:[0,.8], pz:[.55,.9], lz:[.75,1]}, lFlex:{Rhf:[0,.8], Rkn:[.25,.75], px:[.6,.9], lx:[.75,1]}, lAdd:{pz:[.6,1]},
+    oInv:{Rfa:[0,.4], Rsp:[.3,.75], Rdf:[.65,1]}, oEv:{Rfa:[0,.4], Rsp:[.3,.75], Rdf:[.65,1]},
+  };
+
   /* ---------- 行列 ---------- */
   const D = Math.PI / 180, I = [1,0,0, 0,1,0, 0,0,1];
   const mul = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i*3]*b[j] + a[i*3+1]*b[3+j] + a[i*3+2]*b[6+j]); return r; };
@@ -94,17 +111,20 @@ const Model = (() => {
   function pose(id, t, mirror) {
     const r = RIG[id]; let a = Object.assign({}, REST, flat(r.a)), b = Object.assign({}, REST, flat(r.b));
     if (mirror) { const sw = o => { const q = {}; for (const k in o) q[k[0] === "R" ? "L" + k.slice(1) : k[0] === "L" ? "R" + k.slice(1) : k] = /^[pltn][yz]$/.test(k) ? -o[k] : o[k]; return q; }; a = sw(a); b = sw(b); }
-    const o = {};
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const u = a[k] ?? 0, v = b[k] ?? 0; o[k] = u + (v - u) * t; }
+    const o = {}, w = {}; for (const [k, v] of Object.entries(WIN[id] || {})) for (const q of k[0] === "B" ? ["R" + k.slice(1), "L" + k.slice(1)] : [k]) w[mirror && q[0] === "R" ? "L" + q.slice(1) : mirror && q[0] === "L" ? "R" + q.slice(1) : q] = v;
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const u = a[k] ?? 0, v = b[k] ?? 0, z = w[k], e = z ? Math.min(1, Math.max(0, (t - z[0]) / (z[1] - z[0]))) : t; o[k] = u + (v - u) * e; }
     return o;
   }
 
-  const J = MESH.joints;
+  const J = MESH.joints; MESH.segs.push("sac");
   /* 角度 → 骨ごとの動き。背骨は1個ずつ少しずつ曲げる */
-  const isBoth = id => !Object.keys(Object.assign({}, RIG[id].a, RIG[id].b)).some(k => /^[RL]/.test(k));   // 左右が同じように動く
+  const keys = id => Object.keys(Object.assign({}, RIG[id].a, RIG[id].b));
+  const isBoth = id => !keys(id).some(k => k[0] === "R") || keys(id).some(k => k[0] === "L");   // 左右の骨が、どちらも動く
+  const isSkew = id => keys(id).some(k => /^[pltn][yz]$/.test(k));   // 横に曲げる・ひねる：骨は左右とも動くが、働く筋肉は片側
   function frames(P) {
     const g = k => P[k] || 0, F = {};
     F.pe = at(ID, J.pe, all(ry(g("py")), rz(g("pz")), rx(g("px"))));
+    F.sac = at(F.pe, [0, 88, 4.6], rx(g("si")));   // 仙腸関節の小さな動き。仙骨と尾骨だけ
     let f = F.pe;
     for (let i = 5; i >= 1; i--) f = F["L" + i] = at(f, J["L" + i], all(ry(g("ly")/5), rz(-g("lz")/5), rx(g("lx")/5)));
     for (let i = 12; i >= 1; i--) f = F["T" + i] = at(f, J["T" + i], all(ry(g("ty")/12), rz(-g("tz")/12), rx(g("tx")/12)));
@@ -149,9 +169,9 @@ const Model = (() => {
 
   /* ---------- 描画 ---------- */
   const VS = `#version 300 es
-  in vec3 p; in vec3 n; in vec4 bi; in vec4 bw;
+  in vec3 p; in vec3 n; in vec4 bi; in vec4 bw; in float jm;
   uniform vec4 uQ[140]; uniform mat3 uV; uniform vec3 uC; uniform vec2 uS; uniform float uDrop; uniform float uSq;
-  out vec3 vN; out float vZ;
+  out vec3 vN; out float vZ; out float vM;
   vec3 turn(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
   void main(){
     ivec4 k = ivec4(bi+.5); vec4 t = bw/dot(bw, vec4(1.));
@@ -161,25 +181,29 @@ const Model = (() => {
     for (int i = 0; i < 4; i++) if (t[i] > 0.) { float s = dot(first, uQ[k[i]*2]) < 0. ? -t[i] : t[i]; r += uQ[k[i]*2]*s; d += uQ[k[i]*2+1]*s; }
     float len = length(r); r /= len; d /= len;
     vec3 v = turn(r, q) + 2.*(r.w*d.xyz - d.w*r.xyz + cross(r.xyz, d.xyz));
-    vN = uV*turn(r, n);
+    vN = uV*turn(r, n); vM = jm;
     vec3 e = uV*(v-uC); vZ = e.z;
     gl_Position = vec4(e.x*uS.x, e.y*uS.y, -e.z/400., 1.);
   }`;
   const FS = `#version 300 es
   precision mediump float;
-  in vec3 vN; in float vZ; uniform vec4 uColor; uniform int uPick; uniform float uFlat; out vec4 o;
+  in vec3 vN; in float vZ; in float vM; uniform vec3 uHot; uniform vec4 uColor; uniform int uPick; uniform float uFlat; out vec4 o;
   void main(){
     if (uPick == 1) { o = uColor; return; }
+    if (uPick == 3 && vM < .5) discard;
+    if (uPick == 2) { float a = smoothstep(.3, .7, vM)*uColor.a; o = vec4(uHot*a, a); return; }   // 陰にある関節の面を透かして見せる
     vec3 n = normalize(vN); if (n.z < 0.) n = -n;
     float key = max(dot(n, normalize(vec3(-.45,.55,.7))), 0.), fill = max(dot(n, normalize(vec3(.8,.1,.5))), 0.);
     float l = .40 + .12*(n.y*.5+.5) + .48*key + .14*fill;
     l *= mix(.52, 1., smoothstep(0., .55, n.z));          // 縁を少し暗くして、形の境目を出す
     l *= clamp(1. + vZ*.0045, .82, 1.08);                  // 奥は少し暗く
-    vec3 c = uColor.rgb * mix(l, 1., uFlat) + vec3(.10) * pow(key, 24.);
+    vec3 c = mix(uColor.rgb, uHot, smoothstep(.3, .7, vM)) * mix(l, 1., uFlat) + vec3(.10) * pow(key, 24.);
     o = vec4(c * uColor.a, uColor.a);
   }`;
 
-  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.60,.62,.64], faint:[.86,.83,.74], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92]};
+  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.60,.62,.64], faint:[.86,.83,.74], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92], joint:[.98,.60,.10], hold:[.93,.62,.55], rest:[.80,.64,.60], H:[.90,.36,.44], S:[.22,.66,.54], F:[.93,.74,.16]};
+  /* 1つの筋肉の中で、働く部分だけを分ける（体を起こした元の形での位置） */
+  const PART = {"trap:u":(x,y) => y > 135.6, "trap:m":(x,y) => y <= 135.6 && y > 130.6, "trap:l":(x,y) => y <= 130.6, "delt:a":(x,y,z) => z > 8.6, "delt:m":(x,y,z) => z <= 8.6 && z > 5, "delt:p":(x,y,z) => z <= 5, "pec:u":(x,y) => y > 128.5, "pec:l":(x,y) => y <= 128.5};
   const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 
   /* 重みを「骨4つ＋割合4つ」の形にそろえる。元が [骨a, 骨b, aの割合] の部品は2つだけ使う */
@@ -195,9 +219,9 @@ const Model = (() => {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
     const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg);
     if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
-    const U = Object.fromEntries(["uQ","uV","uC","uS","uDrop","uSq","uColor","uPick","uFlat"].map(k => [k, gl.getUniformLocation(pg, k)]));
-    const parts = MESH.parts.map(d => {
-      const v = new Int16Array(bytes(d.v)), f = new Uint16Array(bytes(d.f)), w = new Uint8Array(bytes(d.w)), n = new Float32Array(v.length), c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
+    const U = Object.fromEntries(["uQ","uV","uC","uS","uDrop","uSq","uColor","uPick","uFlat","uHot"].map(k => [k, gl.getUniformLocation(pg, k)]));
+    const parts = MESH.parts.map((d, no) => {
+      const v = new Int16Array(bytes(d.v)), f = new Uint16Array(bytes(d.f)), w = new Uint8Array(bytes(d.w)).map((q, i) => (d.i === "sacrum" || d.i === "coccyx") && i % 3 < 2 ? MESH.segs.length - 1 : q), n = new Float32Array(v.length), c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
       for (let i = 0; i < f.length; i += 3) {
         const a = f[i]*3, b = f[i+1]*3, e = f[i+2]*3, x1 = v[b]-v[a], y1 = v[b+1]-v[a+1], z1 = v[b+2]-v[a+2], x2 = v[e]-v[a], y2 = v[e+1]-v[a+1], z2 = v[e+2]-v[a+2];
         const nx = y1*z2-z1*y2, ny = z1*x2-x1*z2, nz = x1*y2-y1*x2;
@@ -211,8 +235,30 @@ const Model = (() => {
       buf("p", v, gl.SHORT); buf("n", n, gl.FLOAT); buf("bi", w4, gl.UNSIGNED_BYTE, 4, 8, 0); buf("bw", w4, gl.UNSIGNED_BYTE, 4, 8, 4);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f, gl.STATIC_DRAW);
       // 左右のある部品は、頂点の重みが付いた骨で動く。中心は代表の骨で動かす
-      return {id: d.i, side: d.s, kind: d.k, deep: d.d, vao, len: f.length, c, lo, hi, seg: MESH.segs[w[0]], vol: (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])};
+      return {no, v, masks: {}, id: d.i, side: d.s, kind: d.k, deep: d.d, vao, len: f.length, c, lo, hi, seg: MESH.segs[w[0]], vol: (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])};
     });
+    /* 部品の一部だけに色をつける：頂点ごとの印を、必要になったときに作る */
+    const JM = gl.getAttribLocation(pg, "jm");
+    function mark(p, key) {
+      gl.bindVertexArray(p.vao);
+      if (!key) { gl.disableVertexAttribArray(JM); gl.vertexAttrib1f(JM, 0); return; }
+      if (!p.masks[key]) {
+        const a = new Uint8Array(p.v.length / 3), f = PART[key];
+        if (f) for (let i = 0; i < a.length; i++) a[i] = f(p.v[i*3]*.01, p.v[i*3+1]*.01, p.v[i*3+2]*.01) ? 255 : 0; else for (const j of key.split("+")) for (const i of FACES[j].mask[p.no] || []) a[i] = 255;
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.masks[key] = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.masks[key]); gl.enableVertexAttribArray(JM); gl.vertexAttribPointer(JM, 1, gl.UNSIGNED_BYTE, true, 0, 0);
+    }
+    /* 体を分ける3つの面 */
+    const sheet = pts => { const vao = gl.createVertexArray(), b = gl.createBuffer(), loc = gl.getAttribLocation(pg, "p"); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(pts.flat().map(q => q * 100)), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.SHORT, false, 0, 0); return vao; };
+    const SHEET = {H: sheet([[-44,96,-34],[44,96,-34],[44,96,48],[-44,96,48]]), S: sheet([[0,-6,-40],[0,-6,56],[0,172,56],[0,172,-40]]), F: sheet([[-44,-6,7],[44,-6,7],[44,172,7],[-44,172,7]])};
+    function drawPlane(k) {
+      uq.set([0,0,0,1, 0,0,0,0]); gl.uniform4fv(U.uQ, uq); gl.bindVertexArray(SHEET[k]);
+      const at4 = (n, ...v) => gl.vertexAttrib4f(gl.getAttribLocation(pg, n), ...v); at4("bi", 0,0,0,0); at4("bw", 1,0,0,0); at4("n", 0,0,1,0); gl.vertexAttrib1f(JM, 0);
+      gl.uniform1f(U.uDrop, 0); gl.uniform1f(U.uSq, 0); gl.uniform1f(U.uFlat, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.uniform4fv(U.uColor, [...COL[k], .34]); gl.drawArrays(gl.TRIANGLE_FAN, 0, 4); gl.uniform4fv(U.uColor, [...COL[k], 1]); gl.drawArrays(gl.LINE_LOOP, 0, 4);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(U.uFlat, 0);
+    }
     gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST);
 
     const cam = {yaw: 0, pit: 0, c: [0, 79, 8], h: 174};
@@ -233,17 +279,32 @@ const Model = (() => {
       const m = viewM(); gl.uniformMatrix3fv(U.uV, false, [m[0],m[3],m[6], m[1],m[4],m[7], m[2],m[5],m[8]]); gl.uniform3fv(U.uC, cam.c);
     }
     const project = p => { const e = rot(viewM(), sub(p, cam.c)); return [size[0]/2 + e[0]*scale, size[1]/2 - e[1]*scale]; };
-    const drawPart = (p, color, st) => {
+    const drawPart = (p, color, st, key, hot) => {
+      mark(p, key); if (hot) gl.uniform3fv(U.uHot, hot);
       gl.uniform1f(U.uDrop, p.id === "dia" ? st.br * 2.6 : 0); gl.uniform1f(U.uSq, p.id === "tva" ? st.be * .09 : 0);
       gl.uniform4fv(U.uColor, color); gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.len, gl.UNSIGNED_SHORT, 0);
     };
     /* 何を見せるか。o = {kind, sel, side, near, miss, deep, solo} */
     function look(o) {
       const out = [];
+      if (o.hl) {   // 骨＝青、関節＝橙、筋肉＝赤 で、同時に見せる
+        const {bones = [], joints = [], muscles = []} = o.hl, ok = p => o.both || !p.side || p.side === (o.side || "R");
+        for (const p of parts) {
+          if (p.kind === "m") {
+            for (const m of muscles) if (m.id === p.id && ((o.both && !o.skew) || (m.opp ? p.side !== (o.side || "R") : !p.side || p.side === (o.side || "R")))) {
+              const c = m.hold ? COL.hold : COL.sel; if (!out.some(q => q[0] === p && !q[2])) out.push(m.part ? [p, COL.rest, m.id + ":" + m.part, c] : [p, c]);
+            }
+            continue;
+          }
+          const i = ok(p) ? bones.indexOf(p.id) : -1, js = joints.filter(j => FACES[j] && FACES[j].mask[p.no] && (o.both || o.kind === "joints" || !p.side || p.side === (o.side || "R")));
+          out.push([p, i >= 0 ? (o.kind === "joints" ? COL["near" + (i ? 3 : 2)] : COL.near2) : p.kind === "x" ? COL.ctx : p.kind === "c" ? COL.cart : COL.faint, js.join("+"), COL.joint]);
+        }
+        return out;
+      }
       for (const p of parts) {
         const muscle = p.kind === "m", mine = o.sel && p.id === o.sel && (o.both || !o.side || !p.side || p.side === o.side);
         let color = p.kind === "c" ? COL.cart : p.kind === "x" ? COL.ctx : COL.bone;
-        if (o.kind === "bones") { if (muscle) continue; }
+        if (o.kind !== "muscles") { if (muscle) continue; }
         else if (muscle) {
           if (o.solo) { if (p.id !== o.sel && p.id !== o.miss) continue; } else if (p.deep !== (o.deep ? 1 : 0)) continue;
           color = COL.muscle;
@@ -260,12 +321,24 @@ const Model = (() => {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(U.uPick, 0); gl.uniform1f(U.uFlat, 0);
       const st = {br: P.br || 0, be: P.be || 0};
       gl.disable(gl.BLEND); gl.depthMask(true); bones(P);
-      for (const [p, c] of shown) drawPart(p, [...c, 1], st);
+      /* 同じ筋肉の2つの部分が働くとき（僧帽筋の上と下など）は、2枚目を印の所だけ上から重ねる */
+      const seen = new Set();
+      for (const [p, c, key, hot] of shown) {
+        if (p.kind === "m" && key && seen.has(p)) { gl.uniform1i(U.uPick, 0); gl.depthFunc(gl.LEQUAL); gl.uniform1i(U.uPick, 3); drawPart(p, [...c, 1], st, key, hot); gl.uniform1i(U.uPick, 0); gl.depthFunc(gl.LESS); }
+        else drawPart(p, [...c, 1], st, key, hot);
+        seen.add(p);
+      }
+      if (o.hl && o.hl.joints && o.hl.joints.length) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.uniform1i(U.uPick, 2);
+        for (const [p, c, key, hot] of shown) if (p.kind !== "m" && key) drawPart(p, [...c, .3], st, key, hot);
+        gl.uniform1i(U.uPick, 0); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
       if (ghost) {   // 始めの形を薄く重ねる
         bones(ghost); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-        for (const [p, c] of shown) if (c === COL.sel || c === COL.near1) drawPart(p, [...c, .2], {br: ghost.br || 0, be: ghost.be || 0});
+        for (const [p, c] of shown) if (o.hl ? c === COL.near2 : c === COL.sel || c === COL.near1) drawPart(p, [...c, .2], {br: ghost.br || 0, be: ghost.be || 0});
         gl.depthMask(true); gl.disable(gl.BLEND); bones(P);
       }
+      if (o.plane) drawPlane(o.plane);
     }
     /* 押した場所の部位。細い骨でも当たるように、周りも探す */
     function pick(x, y, o, P, any) {
@@ -282,7 +355,7 @@ const Model = (() => {
       for (let j = 0; j < 2*R+1; j++) for (let i = 0; i < 2*R+1; i++) {
         const q = (j*(2*R+1) + i)*4, n = px[q] + px[q+1]*256; if (!n) continue;
         const p = list[n-1][0]; if (p.id === "disk") continue;
-        const main = p.kind !== "x" && (o.kind === "muscles") === (p.kind === "m"); if (!main && !any) continue;
+        const main = o.hl ? p.kind === "m" || p.kind === "b" : p.kind !== "x" && (o.kind === "muscles") === (p.kind === "m"); if (!main && !any) continue;
         const d = (i-R)**2 + (j-R)**2 + (main ? 0 : 1e6); if (d < bd) { bd = d; best = p; }
       }
       return best && {id: best.id, side: best.side, kind: best.kind};
@@ -303,5 +376,5 @@ const Model = (() => {
     }
     return {cam, draw, pick, project, partsOf, fit, posed, frames: () => F, get scale() { return scale; }};
   }
-  return {create, pose, frames, weights4, isBoth, move, RIG, VIEW, REST};
+  return {create, pose, frames, weights4, isBoth, isSkew, move, RIG, VIEW, REST};
 })();
