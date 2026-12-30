@@ -1,7 +1,7 @@
 // ネット優先・だめならキャッシュ。形のデータ（mesh.js?v=N）は大きいので、一度取ったら使い回す。
 // mesh.js を作り直したら index.html の ?v= と下の MESH を一緒に上げる。
-const CACHE = "karada-v3", MESH = "mesh.js?v=4";
-const FILES = ["./", "data.js?v=5", "touch.js?v=5", "chain.js?v=5", "joints.js?v=5", "model.js?v=5", MESH, "manifest.json"];
+const CACHE = "karada-v4", MESH = "mesh.js?v=4";
+const FILES = ["./", "data.js?v=6", "touch.js?v=6", "chain.js?v=6", "book.js?v=6", "joints.js?v=6", "model.js?v=6", MESH, "manifest.json"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {
   await Promise.all((await caches.keys()).filter(n => n.startsWith("karada-") && n !== CACHE).map(n => caches.delete(n)));

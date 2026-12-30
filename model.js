@@ -4,7 +4,7 @@
      肩甲骨 sx 外へ, sy 上へ, su 上へ回る   脚 hb 横へ, hf 前へ, hr 外へひねる, kn 膝, df つま先上げ, sp 足裏を内へ, fa つま先を内へ
      胴 p* 骨盤, l* 腰, t* 胸, n* 首（x 前へ / z 右へ / y 右へ回る）  br 息  be お腹をへこます */
 const Model = (() => {
-  const VIEW = {front:[0,0], q:[-28,8], q2:[-24,14], q3:[-34,14], side:[-66,5], back:[180,3], top:[0,62], sac:[150,8], knee:[-20,8], mid:[-8,28], over:[0,60], fore:[-30,24], legs:[-10,16], foot:[-30,22]};
+  const VIEW = {front:[0,0], q:[-28,8], q2:[-24,14], q3:[-34,14], side:[-66,5], back:[180,3], top:[0,62], sac:[150,8], knee:[-20,8], mid:[-8,28], over:[0,60], fore:[-30,24], legs:[-10,16], foot:[-30,22], blade:[-118,6]};
   const RIG = {
     sAdd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:12, Bsx:2}, b:{Bfl:-22, Bab:16, Bsx:-3.4}, o:["scap"], tr:["sc",-4,-1,0], two:1},
     sAbd:{c:["back",0,128,62], h:["scR","scL"], a:{Bfl:0, Bsx:-2}, b:{Bfl:48, Bsx:6, tx:6}, o:["scap"], tr:["sc",-4,-1,0], two:1},
@@ -12,57 +12,59 @@ const Model = (() => {
     sDown:{c:["back",0,130,66], h:["scR","scL"], a:{Bsy:5}, b:{Bsy:-4}, o:["scap","clav"], tr:["sc",0,-6,0], two:1},
     sURot:{c:["back",8,140,100], h:["scR"], k:["uaR","faR","haR"], b:{Rab:155, Rsu:50}, o:["scap"], tr:["sc",-1,-9,0]},
     sDRot:{c:["back",8,140,100], h:["scR"], k:["uaR","faR","haR"], a:{Rab:150, Rsu:48}, b:{Rab:4, Rsu:-10}, o:["scap"], tr:["sc",-1,-9,0]},
-    tFlex:{c:["side",8,118,100], h:["chest","waist"], k:["head","neck","pelvis"], b:{px:10, lx:28, tx:34, nx:28, Bfl:52}, tr:["ch",0,24,-6], o:["spine"]},
-    tExt:{c:["side",0,122,100], h:["chest","waist"], k:["head","neck"], b:{px:-4, lx:-20, tx:-20, nx:-22}, tr:["ch",0,22,8], o:["spine"]},
-    tSide:{c:["front",4,124,92], h:["chest","waist"], k:["head","neck"], b:{lz:16, tz:18, nz:6}, tr:["ch",0,25,8], o:["spine"]},
-    tRot:{c:["q2",0,122,92], h:["chest","waist"], k:["head","neck","uaR","uaL","faR","faL","haR","haL"], b:{ly:9, ty:38, ny:6}, tr:["ch",10,16,8]},
+    sAT:{c:["blade",6,126,60], h:["scR"], b:{Rti:20, Rsy:-.8, Rel:40}},
+    sPT:{c:["blade",6,126,60], h:["scR"], a:{Rti:14}, b:{Rti:-12}},
+    tFlex:{c:["side",8,118,100], h:["chest","waist"], k:["head","neck","pelvis"], b:{px:14, lx:20, tx:25, nx:28, Bfl:52}, tr:["ch",0,24,-6], o:["spine"]},
+    tExt:{c:["side",0,122,100], h:["chest","waist"], k:["head","neck"], b:{px:-4, lx:-15, tx:-15, nx:-22}, tr:["ch",0,22,8], o:["spine"]},
+    tSide:{c:["front",4,124,92], h:["chest","waist"], k:["head","neck"], b:{lz:20, tz:26, nz:8}, tr:["ch",0,25,8], o:["spine"]},
+    tRot:{c:["q2",0,122,92], h:["chest","waist"], k:["head","neck","uaR","uaL","faR","faL","haR","haL"], b:{ly:7, ty:33, ny:6}, tr:["ch",10,16,8]},
     pAnt:{c:["side",0,100,74], h:["pelvis"], k:["waist"], b:{px:24, lx:-30, tx:6}, tr:["pe",0,12,7], o:["spine"]},
     pPost:{c:["side",0,100,74], h:["pelvis"], k:["waist"], b:{px:-22, lx:26, tx:-4}, tr:["pe",0,12,7], o:["spine"]},
     pSide:{c:["front",0,92,92], h:["pelvis"], k:["waist","thR","shR","ftR"], b:{pz:13, lz:15, tz:-2}, tr:["pe",15,8,2], o:["spine"]},
     pRot:{c:["q2",0,92,84], h:["pelvis"], k:["waist"], b:{py:30, ly:-26, ty:-4}, tr:["pe",9,4,8]},
     cSide:{c:["front",3,130,74], h:["chest"], k:["head","neck","uaR","uaL","faR","faL"], b:{tz:24}, o:["ribs"], tr:["ch",0,25,8]},
-    cFlex:{c:["side",4,130,74], h:["chest"], k:["head","neck","uaR","faR"], b:{tx:34, nx:12, Bfl:20}, o:["ribs"], tr:["ch",0,22,9]},
-    cRot:{c:["q2",0,130,74], h:["chest"], k:["head","neck","uaR","uaL","faR","faL"], b:{ty:42}, o:["ribs"], tr:["ch",9,14,9]},
-    cExt:{c:["side",-2,130,74], h:["chest"], k:["head","neck","uaR","faR"], b:{tx:-26, nx:-6}, o:["ribs"], tr:["ch",0,20,10]},
+    cFlex:{c:["side",4,130,74], h:["chest"], k:["head","neck","uaR","faR"], b:{tx:26, nx:12, Bfl:20}, o:["ribs"], tr:["ch",0,22,9]},
+    cRot:{c:["q2",0,130,74], h:["chest"], k:["head","neck","uaR","uaL","faR","faL"], b:{ty:33}, o:["ribs"], tr:["ch",9,14,9]},
+    cExt:{c:["side",-2,130,74], h:["chest"], k:["head","neck","uaR","faR"], b:{tx:-18, nx:-6}, o:["ribs"], tr:["ch",0,20,10]},
     cTwist:{c:["q2",0,130,74], h:["chest"], k:["head","neck","uaR","uaL","faR","faL"], b:{ty:26, tz:-17}, o:["ribs"], tr:["ch",13,8,6]},
-    nFlex:{c:["side",3,148,56], h:["head","neck"], k:[], b:{nx:50}, tr:["he",0,14,9]},
+    nFlex:{c:["side",3,148,56], h:["head","neck"], k:[], b:{nx:58}, tr:["he",0,14,9]},
     nExt:{c:["side",-3,148,56], h:["head","neck"], k:["chest"], b:{nx:-50, tx:-5}, tr:["he",0,14,9]},
-    nSide:{c:["front",2,148,56], h:["head","neck"], k:[], b:{nz:38}, tr:["he",0,19,4]},
-    nRot:{c:["q2",0,148,56], h:["head","neck"], k:[], b:{ny:68}, tr:["he",0,8,12]},
+    nSide:{c:["front",2,148,56], h:["head","neck"], k:[], b:{nz:46}, tr:["he",0,19,4]},
+    nRot:{c:["q2",0,148,56], h:["head","neck"], k:[], b:{ny:60}, tr:["he",0,8,12]},
     aFlex:{c:["side",12,144,128], h:["uaR","faR","haR"], k:["scR"], b:{Rfl:155, tx:-4}, o:["scap"], tr:["fa",0,-22,0]},
     aExt:{c:["side",-12,120,100], h:["uaR","faR","haR"], k:["scR"], a:{Rfl:100}, b:{Rfl:-42, Rsx:-3}, o:["scap"], tr:["fa",0,-22,0]},
     aAdd:{c:["front",4,122,84], h:["uaR","faR","haR"], k:["scR"], a:{Rab:105, Rfl:8}, b:{Rab:-22, Rfl:22}, tr:["fa",0,-22,0]},
     aAbd:{c:["front",16,144,124], h:["uaR","faR","haR"], k:["scR"], b:{Rab:152}, o:["scap"], tr:["fa",0,-22,0]},
     aHF:{c:["top",18,130,96], h:["uaR","faR","haR"], k:["scR"], a:{Rab:88}, b:{Rab:88, Rho:122, Rsx:5}, tr:["fa",0,-22,0]},
     aHE:{c:["top",24,134,100], h:["uaR","faR","haR"], k:["scR"], a:{Rab:88, Rho:70}, b:{Rab:88, Rho:-28, Rsx:-5}, tr:["fa",0,-22,0]},
-    aIR:{c:["mid",10,124,66], h:["uaR","faR","haR"], k:["scR"], a:{Rel:90, Rer:10}, b:{Rel:90, Rer:-72}, tr:["fa",0,-24,0]},
+    aIR:{c:["mid",10,124,66], h:["uaR","faR","haR"], k:["scR"], a:{Rel:90, Rer:10}, b:{Rel:90, Rer:-76}, tr:["fa",0,-24,0]},
     aER:{c:["mid",18,122,72], h:["uaR","faR","haR"], k:["scR"], a:{Rel:90, Rer:-20}, b:{Rel:90, Rer:62, Rsx:-3}, tr:["fa",0,-24,0]},
-    wFlex:{c:["side",27,107,54], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rwf:78}, tr:["ha",0,-16,0]},
+    wFlex:{c:["side",27,107,54], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rwf:86}, tr:["ha",0,-16,0]},
     wExt:{c:["side",27,114,54], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rwf:-68}, tr:["ha",0,-16,0]},
     wRad:{c:["over",20,112,44,34], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rrd:25}, tr:["ha",0,-17,0]},
-    wUln:{c:["over",20,112,44,34], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rrd:-38}, tr:["ha",0,-17,0]},
+    wUln:{c:["over",20,112,44,34], h:["haR"], k:[], a:{Rel:86, Rpr:90}, b:{Rel:86, Rpr:90, Rrd:-50}, tr:["ha",0,-17,0]},
     fSup:{c:["fore",20,112,46,24], h:["haR"], k:[], a:{Rel:82, Rpr:84}, b:{Rel:82, Rpr:-84}, o:["fore"], tr:["ha",0,-9,6]},
     fPro:{c:["fore",20,112,46,24], h:["haR"], k:[], a:{Rel:82, Rpr:-84}, b:{Rel:82, Rpr:84}, o:["fore"], tr:["ha",0,-9,6]},
-    lExt:{c:["side",-12,64,146], h:["thR","shR","ftR"], k:["pelvis"], b:{Rhf:-34, px:7, lx:-9}, tr:["sh",0,-38,0]},
+    lExt:{c:["side",-12,64,146], h:["thR","shR","ftR"], k:["pelvis"], b:{Rhf:-22, px:7, lx:-8}, tr:["sh",0,-38,0]},
     lAbd:{c:["front",18,64,148], h:["thR","shR","ftR"], k:["pelvis"], b:{Rhb:46, pz:4, lz:4}, tr:["sh",0,-38,0]},
-    lER:{c:["legs",4,46,108], h:["thR","shR","ftR"], k:[], b:{Rhr:58}, o:["cap"], tr:["ft",0,-5,17]},
-    lFlex:{c:["side",16,74,146], h:["thR","shR","ftR"], k:["pelvis"], b:{Rhf:98, Rkn:78, px:-8, lx:6}, tr:["th",0,-41,0]},
+    lER:{c:["legs",4,46,108], h:["thR","shR","ftR"], k:[], b:{Rhr:45}, o:["cap"], tr:["ft",0,-5,17]},
+    lFlex:{c:["side",16,74,146], h:["thR","shR","ftR"], k:["pelvis"], b:{Rhf:115, Rkn:100, px:-10, lx:8}, tr:["th",0,-41,0]},
     lAdd:{c:["front",0,64,140], h:["thR","shR","ftR"], k:[], a:{Rhb:14, Rhf:12}, b:{Rhb:-22, Rhf:16}, tr:["sh",0,-38,0]},
     lIR:{c:["legs",4,46,108], h:["thR","shR","ftR"], k:[], b:{Rhr:-44}, o:["cap"], tr:["ft",0,-5,17]},
-    kFlex:{c:["side",22,62,128], h:["shR","ftR"], k:[], a:{Rhf:72, Rkn:6}, b:{Rhf:72, Rkn:118}, o:["cap"], tr:["sh",0,-38,0]},
+    kFlex:{c:["side",22,62,128], h:["shR","ftR"], k:[], a:{Rhf:72, Rkn:6}, b:{Rhf:72, Rkn:130}, o:["cap"], tr:["sh",0,-38,0]},
     kExt:{c:["side",34,68,132], h:["shR","ftR"], k:[], a:{Rhf:76, Rkn:96}, b:{Rhf:76, Rkn:0}, o:["cap"], tr:["sh",0,-38,0]},
-    kPlan:{c:["side",38,16,58], h:["ftR"], k:[], a:{Rhf:26, Rkn:4}, b:{Rhf:26, Rkn:4, Rdf:-48}, tr:["ft",0,-5,17]},
-    kDors:{c:["side",38,20,58], h:["ftR"], k:[], a:{Rhf:26, Rkn:4, Rdf:-8}, b:{Rhf:26, Rkn:4, Rdf:24}, tr:["ft",0,-5,17]},
-    oSup:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rsp:32}, tr:["ft",-4,-4,12]},
-    oPro:{c:["foot",9,12,34,6], h:["ftR"], k:["shR"], b:{Rsp:-24}, tr:["ft",4,-4,12]},
-    oAdd:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rfa:30}, tr:["ft",0,-4,17]},
-    oAbd:{c:["foot",10,12,34,6], h:["ftR"], k:[], b:{Rfa:-24}, tr:["ft",0,-4,17]},
-    oInv:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rsp:34, Rfa:24, Rdf:-26}, tr:["ft",0,-4,17]},
-    oEv:{c:["foot",10,14,34,6], h:["ftR"], k:[], b:{Rsp:-24, Rfa:-20, Rdf:20}, tr:["ft",3,-4,16]},
+    kPlan:{c:["side",38,16,58], h:["ftR"], k:[], a:{Rhf:26, Rkn:4}, b:{Rhf:26, Rkn:4, Rdf:-45}, tr:["ft",0,-5,17]},
+    kDors:{c:["side",38,20,58], h:["ftR"], k:[], a:{Rhf:26, Rkn:4, Rdf:-8}, b:{Rhf:26, Rkn:4, Rdf:20}, tr:["ft",0,-5,17]},
+    oSup:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rsp:30}, tr:["ft",-4,-4,12]},
+    oPro:{c:["foot",9,12,34,6], h:["ftR"], k:["shR"], b:{Rsp:-20}, tr:["ft",4,-4,12]},
+    oAdd:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rfa:20}, tr:["ft",0,-4,17]},
+    oAbd:{c:["foot",10,12,34,6], h:["ftR"], k:[], b:{Rfa:-10}, tr:["ft",0,-4,17]},
+    oInv:{c:["foot",9,12,34,6], h:["ftR"], k:[], b:{Rsp:30, Rfa:20, Rdf:-26}, tr:["ft",0,-4,17]},
+    oEv:{c:["foot",10,14,34,6], h:["ftR"], k:[], b:{Rsp:-20, Rfa:-10, Rdf:18}, tr:["ft",3,-4,16]},
     plH:{c:["q3",0,88,186], h:[], k:["chest","head","neck","uaR","uaL","faR","faL","haR","haL"], b:{ty:34, ly:10, ny:10}, o:["plH"], tr:["ch",10,16,9]},
     plS:{c:["q3",0,88,186], h:[], k:["uaR","faR","haR","thR","shR","ftR"], b:{Rfl:120, Rhf:50, Rkn:20}, o:["plS"], tr:["fa",0,-22,0]},
     plF:{c:["q3",4,88,186], h:[], k:["uaR","faR","haR","thR","shR","ftR"], b:{Rab:120, Rhb:32}, o:["plF"], tr:["fa",0,-22,0]},
-    eFlex:{c:["side",8,122,70], h:["faR","haR"], k:[], a:{Rel:4, Rpr:-60}, b:{Rel:136, Rpr:-80}, tr:["fa",0,-22,0]},
+    eFlex:{c:["side",8,122,70], h:["faR","haR"], k:[], a:{Rel:4, Rpr:-60}, b:{Rel:142, Rpr:-80}, tr:["fa",0,-22,0]},
     eExt:{c:["side",10,122,70], h:["faR","haR"], k:[], a:{Rfl:18, Rel:122}, b:{Rfl:18, Rel:0}, tr:["fa",0,-22,0]},
     brIn:{c:["q",0,126,74], h:["chest"], k:["waist"], b:{br:1}, o:["ribs"], tr:["ch",15,8,2]},
     brOut:{c:["q",0,126,74], h:["chest"], k:["waist"], a:{br:1}, b:{br:-.5, be:.6}, o:["ribs"], tr:["ch",15,8,2]},
@@ -73,8 +75,8 @@ const Model = (() => {
   /* 課題の図に合わせた形（名前の後ろに * ）。筋肉の説明用の形とは、始めの姿勢が違う */
   RIG["aExt*"] = {...RIG.aExt, a:{}, b:{Rfl:-46, Rsx:-3}};
   RIG["aAdd*"] = {...RIG.aAdd, a:{Rab:48, Rfl:4}};
-  RIG["lER*"] = {c:["knee",6,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:38}};
-  RIG["lIR*"] = {c:["knee",8,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:-34}};
+  RIG["lER*"] = {c:["knee",6,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:45}};
+  RIG["lIR*"] = {c:["knee",8,66,110], a:{Rhf:80, Rkn:90}, b:{Rhf:80, Rkn:90, Rhr:-45}};
   Object.assign(RIG.sAdd.b, {tx:-5}); Object.assign(RIG.aIR.b, {Rsx:2}); Object.assign(RIG.lAdd.b, {pz:-3}); Object.assign(RIG.aHE.b, {tx:-3}); Object.assign(RIG.cRot.b, {Rsx:-2.5, Lsx:2}); Object.assign(RIG.cExt.b, {Bsx:-2}); Object.assign(RIG.cFlex.b, {Bsx:3});
   /* 角度ごとの、動く時間（0〜1）。書いていない角度は最初から最後まで動く */
   const WIN = {
@@ -137,7 +139,7 @@ const Model = (() => {
     const A = F.T3;   // 肩の土台（胸の上のほう）
     for (const S of ["R", "L"]) {
       const s = S === "R" ? 1 : -1, v = k => g(S + k), up = Math.max(v("ab") - 9, v("fl"), 0), su = P[S + "su"] ?? Math.max(0, (up - 30) / 3);
-      const sm = all(rz(su * s), ry(-v("sx") * 2.6 * s));
+      const sm = all(rz(su * s), ry(-v("sx") * 2.6 * s), rx(v("ti")));
       const scap = F["scap" + S] = place(mul(A.m, sm), J["scap" + S], move(A, add(J["scap" + S], [s * v("sx"), v("sy"), Math.max(0, v("sx")) * 1.1])));
       const sc = move(A, J["sc" + S]), from = norm(sub(move(A, J["ac" + S]), sc)), to = norm(sub(move(scap, J["ac" + S]), sc));
       const ax = cross(from, to), sin = Math.hypot(...ax), cm = mul(sin > 1e-4 ? around(ax, Math.asin(Math.min(1, sin)) / D) : I, A.m);
@@ -201,9 +203,9 @@ const Model = (() => {
     o = vec4(c * uColor.a, uColor.a);
   }`;
 
-  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.60,.62,.64], faint:[.86,.83,.74], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92], joint:[.98,.60,.10], hold:[.93,.62,.55], rest:[.80,.64,.60], H:[.90,.36,.44], S:[.22,.66,.54], F:[.93,.74,.16]};
+  const COL = {bone:[.89,.85,.75], cart:[.80,.84,.86], ctx:[.60,.62,.64], faint:[.86,.83,.74], muscle:[.70,.40,.36], sel:[.86,.13,.09], near1:[.10,.34,.66], near2:[.33,.58,.84], near3:[.60,.77,.92], joint:[.98,.60,.10], hold:[.93,.62,.55], rest:[.80,.64,.60], from:[.10,.36,.78], to:[.02,.55,.36], H:[.90,.36,.44], S:[.22,.66,.54], F:[.93,.74,.16]};
   /* 1つの筋肉の中で、働く部分だけを分ける（体を起こした元の形での位置） */
-  const PART = {"trap:u":(x,y) => y > 135.6, "trap:m":(x,y) => y <= 135.6 && y > 130.6, "trap:l":(x,y) => y <= 130.6, "delt:a":(x,y,z) => z > 8.6, "delt:m":(x,y,z) => z <= 8.6 && z > 5, "delt:p":(x,y,z) => z <= 5, "pec:u":(x,y) => y > 128.5, "pec:l":(x,y) => y <= 128.5};
+  const PART = {"trap:u":(x,y) => y > 135.6, "trap:m":(x,y) => y <= 135.6 && y > 130.6, "trap:l":(x,y) => y <= 130.6, "delt:a":(x,y,z) => z > 8.6, "delt:m":(x,y,z) => z <= 8.6 && z > 5, "delt:p":(x,y,z) => z <= 5, "gmax:u":(x,y) => y > 82, "gmax:l":(x,y) => y <= 82, "gmed:a":(x,y,z) => z > 6, "gmed:p":(x,y,z) => z <= 6, "serr:u":(x,y) => y > 124, "serr:l":(x,y) => y <= 124, "pec:u":(x,y) => y > 128.5, "pec:l":(x,y) => y <= 128.5};
   const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 
   /* 重みを「骨4つ＋割合4つ」の形にそろえる。元が [骨a, 骨b, aの割合] の部品は2つだけ使う */
@@ -235,7 +237,9 @@ const Model = (() => {
       buf("p", v, gl.SHORT); buf("n", n, gl.FLOAT); buf("bi", w4, gl.UNSIGNED_BYTE, 4, 8, 0); buf("bw", w4, gl.UNSIGNED_BYTE, 4, 8, 4);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f, gl.STATIC_DRAW);
       // 左右のある部品は、頂点の重みが付いた骨で動く。中心は代表の骨で動かす
-      return {no, v, masks: {}, id: d.i, side: d.s, kind: d.k, deep: d.d, vao, len: f.length, c, lo, hi, seg: MESH.segs[w[0]], vol: (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])};
+      // 筋肉は2つ以上の骨にまたがって伸びるので、真ん中は表面の点をいくつか動かして求める
+      const pins = d.k === "m" ? Array.from({length: 24}, (_, j) => { const i = j * count / 24 | 0; return [[v[i*3]*.01, v[i*3+1]*.01, v[i*3+2]*.01], [0,1,2,3].filter(q => w4[i*8+4+q]).map(q => [MESH.segs[w4[i*8+q]], w4[i*8+4+q]])]; }) : null;
+      return {no, v, pins, masks: {}, id: d.i, side: d.s, kind: d.k, deep: d.d, vao, len: f.length, c, lo, hi, seg: MESH.segs[w[0]], vol: (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])};
     });
     /* 部品の一部だけに色をつける：頂点ごとの印を、必要になったときに作る */
     const JM = gl.getAttribLocation(pg, "jm");
@@ -244,10 +248,35 @@ const Model = (() => {
       if (!key) { gl.disableVertexAttribArray(JM); gl.vertexAttrib1f(JM, 0); return; }
       if (!p.masks[key]) {
         const a = new Uint8Array(p.v.length / 3), f = PART[key];
-        if (f) for (let i = 0; i < a.length; i++) a[i] = f(p.v[i*3]*.01, p.v[i*3+1]*.01, p.v[i*3+2]*.01) ? 255 : 0; else for (const j of key.split("+")) for (const i of FACES[j].mask[p.no] || []) a[i] = 255;
+        if (key.startsWith("@")) for (const i of touching(p, key)) a[i] = 255; else if (f) for (let i = 0; i < a.length; i++) a[i] = f(p.v[i*3]*.01, p.v[i*3+1]*.01, p.v[i*3+2]*.01) ? 255 : 0; else for (const j of key.split("+")) for (const i of FACES[j].mask[p.no] || []) a[i] = 255;
         gl.bindBuffer(gl.ARRAY_BUFFER, p.masks[key] = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, p.masks[key]); gl.enableVertexAttribArray(JM); gl.vertexAttribPointer(JM, 1, gl.UNSIGNED_BYTE, true, 0, 0);
+    }
+    /* 筋肉が付く所：骨の表面のうち、筋肉に触れている頂点。key = @筋肉:o か i:左右。
+       どの骨に付くかは book.js が決める。広がりは形から出した目安 */
+    const hits = {}, NEAR = {trap: .3, pmin: .3, serr: .35, subs: .5, isp: .5};
+    function touching(p, key) {
+      const k = key + p.no; if (hits[k]) return hits[k];
+      const [id, end, side] = key.slice(1).split(":"), R = (NEAR[id] || .6) * 100, C = 100, grid = new Map(), at3 = (x, y, z) => x + "," + y + "," + z, out = [];
+      for (const m of parts) if (m.id === id && m.kind === "m" && (!m.side || m.side === side)) for (let i = 0; i < m.v.length; i += 3) { const q = at3(m.v[i]/C|0, m.v[i+1]/C|0, m.v[i+2]/C|0); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([m.v[i], m.v[i+1], m.v[i+2]]); }
+      if (id === "tfl" && end === "i") {   // 長い膜（腸脛靱帯）は形のデータに無いので、着く所＝すねの外側の出っぱりを直に選ぶ
+        let top = -1e9, far = 0; for (let i = 0; i < p.v.length; i += 3) { top = Math.max(top, p.v[i+1]); far = Math.max(far, Math.abs(p.v[i])); }
+        for (let i = 0; i < p.v.length; i += 3) if (p.v[i+1] > top - 380 && p.v[i+1] < top - 80 && Math.abs(p.v[i]) > far - 130) out.push(i/3);
+        return hits[k] = out;
+      }
+      const edge = {}; if (id === "serr" && end === "i") for (let i = 0; i < p.v.length; i += 3) { const y = p.v[i+1]/100|0; edge[y] = Math.min(edge[y] ?? 1e9, Math.abs(p.v[i])); }   // 前鋸筋は、肩甲骨の内側の縁だけに付く
+      for (let i = 0; i < p.v.length; i += 3) {
+        const x = p.v[i], y = p.v[i+1], z = p.v[i+2]; if (edge[y/100|0] !== undefined && Math.abs(x) - edge[y/100|0] > 110) continue;
+        let ok = false; for (let a = -1; a < 2 && !ok; a++) for (let b = -1; b < 2 && !ok; b++) for (let c = -1; c < 2 && !ok; c++) for (const q of grid.get(at3((x/C|0)+a, (y/C|0)+b, (z/C|0)+c)) || []) if ((q[0]-x)**2 + (q[1]-y)**2 + (q[2]-z)**2 < R*R) { ok = true; break; }
+        if (ok) out.push(i/3);
+      }
+      return hits[k] = out;
+    }
+    /* 起始と停止の真ん中。姿勢 P のときの位置で返す */
+    function ends(att, P) {
+      const FF = frames(P), mid = (list, e) => { let n = 0, s = [0,0,0]; for (const p of parts) if (list.includes(p.id) && (!p.side || p.side === att.side)) { const h = touching(p, `@${att.id}:${e}:${att.side}`); if (!h.length) continue; const c = [0,0,0]; for (const i of h) for (let a = 0; a < 3; a++) c[a] += p.v[i*3+a]*.01/h.length; const q = move(FF[p.seg] || ID, c); for (let a = 0; a < 3; a++) s[a] += q[a]*h.length; n += h.length; } return n ? s.map(v => v/n) : null; };
+      return [mid(att.ob, "o"), mid(att.ib, "i")];
     }
     /* 体を分ける3つの面 */
     const sheet = pts => { const vao = gl.createVertexArray(), b = gl.createBuffer(), loc = gl.getAttribLocation(pg, "p"); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(pts.flat().map(q => q * 100)), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.SHORT, false, 0, 0); return vao; };
@@ -287,6 +316,15 @@ const Model = (() => {
     /* 何を見せるか。o = {kind, sel, side, near, miss, deep, solo} */
     function look(o) {
       const out = [];
+      if (o.att) {   // 筋肉を透かして、付く所を見せる。青＝起始、緑＝停止
+        const {id, side, ob, ib} = o.att;
+        for (const p of parts) {
+          if (p.kind === "m") { if (p.id === id && (!p.side || p.side === side)) out.push([p, COL.sel, null, null, true]); continue; }
+          const e = p.side && p.side !== side ? "" : ob.includes(p.id) ? "o" : ib.includes(p.id) ? "i" : "";
+          out.push([p, p.kind === "x" ? COL.ctx : p.kind === "c" ? COL.cart : COL.faint, e && `@${id}:${e}:${side}`, e === "o" ? COL.from : COL.to]);
+        }
+        return out;
+      }
       if (o.hl) {   // 骨＝青、関節＝橙、筋肉＝赤 で、同時に見せる
         const {bones = [], joints = [], muscles = []} = o.hl, ok = p => o.both || !p.side || p.side === (o.side || "R");
         for (const p of parts) {
@@ -311,7 +349,7 @@ const Model = (() => {
         } else color = p.kind === "x" ? COL.ctx : COL.faint;
         const ni = o.near ? o.near.indexOf(p.id) : -1;
         if (mine) color = COL.sel; else if (p.id === o.miss) color = COL.near1; else if (ni >= 0 && (o.both || !p.side || !o.side || p.side === o.side)) color = COL["near" + Math.min(3, ni + 1)];
-        out.push([p, color]);
+        if (mine && muscle && o.part) out.push([p, COL.rest, p.id + ":" + o.part, COL.sel]); else out.push([p, color]);
       }
       return out;
     }
@@ -323,10 +361,18 @@ const Model = (() => {
       gl.disable(gl.BLEND); gl.depthMask(true); bones(P);
       /* 同じ筋肉の2つの部分が働くとき（僧帽筋の上と下など）は、2枚目を印の所だけ上から重ねる */
       const seen = new Set();
-      for (const [p, c, key, hot] of shown) {
+      for (const [p, c, key, hot, clear] of shown) {
+        if (clear) continue;
         if (p.kind === "m" && key && seen.has(p)) { gl.uniform1i(U.uPick, 0); gl.depthFunc(gl.LEQUAL); gl.uniform1i(U.uPick, 3); drawPart(p, [...c, 1], st, key, hot); gl.uniform1i(U.uPick, 0); gl.depthFunc(gl.LESS); }
         else drawPart(p, [...c, 1], st, key, hot);
         seen.add(p);
+      }
+      if (o.att) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.uniform1i(U.uPick, 2);
+        for (const [p, c, key, hot, clear] of shown) if (!clear && key) drawPart(p, [...c, .45], st, key, hot);
+        gl.uniform1i(U.uPick, 0); gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE); for (const [p, c, , , clear] of shown) if (clear) drawPart(p, [...c, .3], st); gl.disable(gl.CULL_FACE);
+        gl.depthMask(true); gl.disable(gl.BLEND);
       }
       if (o.hl && o.hl.joints && o.hl.joints.length) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.uniform1i(U.uPick, 2);
@@ -335,7 +381,7 @@ const Model = (() => {
       }
       if (ghost) {   // 始めの形を薄く重ねる
         bones(ghost); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-        for (const [p, c] of shown) if (o.hl ? c === COL.near2 : c === COL.sel || c === COL.near1) drawPart(p, [...c, .2], {br: ghost.br || 0, be: ghost.be || 0});
+        for (const [p, c] of shown) if (o.att ? false : o.hl ? c === COL.near2 : c === COL.sel || c === COL.near1 || c === COL.rest) drawPart(p, [...c, .2], {br: ghost.br || 0, be: ghost.be || 0});
         gl.depthMask(true); gl.disable(gl.BLEND); bones(P);
       }
       if (o.plane) drawPlane(o.plane);
@@ -361,7 +407,10 @@ const Model = (() => {
       return best && {id: best.id, side: best.side, kind: best.kind};
     }
     const partsOf = (id, side) => parts.filter(p => p.id === id && (!side || !p.side || p.side === side));
-    const posed = (p, FF) => move(FF[p.seg] || ID, p.c);
+    const posed = (p, FF) => {
+      if (!p.pins) return move(FF[p.seg] || ID, p.c);
+      const s = [0,0,0]; for (const [q, ws] of p.pins) { const n = ws.reduce((a, b) => a + b[1], 0); for (const [k, u] of ws) { const e = move(FF[k] || ID, q); for (let a = 0; a < 3; a++) s[a] += e[a] * u / n / p.pins.length; } } return s;
+    };
     /* いくつかの部位が、動きの始めと終わりの両方で入る枠 */
     function fit(list, move_, mirror, pad = 1.35, min = 30) {
       const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
@@ -374,7 +423,7 @@ const Model = (() => {
       const r = cv.clientWidth / Math.max(1, cv.clientHeight);
       return {c, h: Math.min(180, Math.max(min, 2 * Math.max(ey, ex / r) * pad))};
     }
-    return {cam, draw, pick, project, partsOf, fit, posed, frames: () => F, get scale() { return scale; }};
+    return {cam, draw, pick, ends, project, partsOf, fit, posed, frames: () => F, get scale() { return scale; }};
   }
   return {create, pose, frames, weights4, isBoth, isSkew, move, RIG, VIEW, REST};
 })();

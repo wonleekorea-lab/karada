@@ -7,7 +7,7 @@ const CHAIN = {
   sAdd:[[.5,"肩甲骨が背骨へすべる",["scapula"],["jST"],["trap:m","rhMaj","rhMin"],"僧帽筋の真ん中と菱形筋が縮み、肩甲骨を背骨へ引く。"],
         [.8,"鎖骨が後ろへ引かれる",["clavicle"],["jSC","jAC"],["trap:m"],"肩甲骨につながる鎖骨の外側も、後ろへ動く。"],
         [1,"胸が前に開く",["thoracic","sternum"],["jFA"],["es"],"胸の背骨が少し反り、胸の前が広がる。"]],
-  sAbd:[[.45,"肩甲骨が外へすべる",["scapula"],["jST"],["serr","pmin"],"前鋸筋が縮み、肩甲骨を肋骨の丸みに沿って前へ引く。"],
+  sAbd:[[.45,"肩甲骨が外へすべる",["scapula"],["jST"],["serr"],"前鋸筋が縮み、肩甲骨を肋骨の丸みに沿って前へ引く。"],
         [.75,"鎖骨が前へ押される",["clavicle"],["jSC","jAC"],["serr"],"肩甲骨に押されて、鎖骨の外側も前へ動く。"],
         [1,"腕が遠くまで届く",["humerus"],["jGH"],["delt:a","pec"],"腕の付け根ごと前へ出るので、手がもう少し先へ届く。"]],
   sUp:[[.6,"肩甲骨が上へすべる",["scapula"],["jST"],["trap:u","rhMaj","rhMin"],"僧帽筋の上と菱形筋が縮み、肩甲骨を引き上げる。肩甲挙筋（範囲外）も働く。"],
@@ -15,11 +15,15 @@ const CHAIN = {
   sDown:[[.6,"肩甲骨が下へすべる",["scapula"],["jST"],["trap:l","pmin"],"僧帽筋の下と小胸筋が縮み、肩甲骨を引き下げる。"],
          [1,"鎖骨の外側が下がる",["clavicle"],["jSC","jAC"],["pmin"],"鎖骨の外側が下がり、首がすっと長く見える。"]],
   sURot:[[.25,"腕が上がり始める",["humerus"],["jGH"],["ssp","delt:m"],"最初に動くのは腕の骨。肩甲骨はまだほとんど動かない。"],
-         [.75,"肩甲骨の下の角が外へ回る",["scapula"],["jST"],["serr","trap:u","trap:l"],"前鋸筋が下の角を外へ引き、僧帽筋の上と下が一緒に回す。"],
+         [.75,"肩甲骨の下の角が外へ回る",["scapula"],["jST"],["trap:u","trap:l","serr:l"],"前鋸筋の下のほうが下の角を外へ引き、僧帽筋の上と下が一緒に回す。"],
          [1,"受け皿が上を向く",["clavicle","scapula"],["jSC","jAC"],["trap:u","serr"],"鎖骨も上がり、腕の骨をのせる受け皿が上を向く。腕が真上まで届く。"]],
   sDRot:[[.35,"腕が下り始める",["humerus"],["jGH"],["pec:l"],"力を入れて引き下ろすときは、大胸筋の下と広背筋が働く。"],
-         [.8,"肩甲骨の下の角が内へ戻る",["scapula"],["jST"],["rhMaj","rhMin","pmin"],"菱形筋と小胸筋が、肩甲骨を下向きに回す。"],
+         [.8,"肩甲骨の下の角が内へ戻る",["scapula"],["jST"],["rhMaj","rhMin","pmin","serr:u"],"菱形筋、小胸筋、前鋸筋の上のほうが、肩甲骨を下向きに回す。"],
          [1,"鎖骨が元の高さへ戻る",["clavicle"],["jSC","jAC"],[],"肩甲骨と一緒に、鎖骨の外側も下がる。"]],
+  sAT:[[.6,"肩甲骨の上が前へ倒れる",["scapula"],["jST"],["pmin","serr:u","rhMaj","rhMin"],"小胸筋が、肩甲骨の前の突起を引き下ろす。下の角は、背中から浮く。"],
+       [1,"鎖骨の外側が下がる",["clavicle"],["jAC","jSC"],["pmin"],"肩先が前下へ動き、鎖骨の外側もついていく。"]],
+  sPT:[[.6,"肩甲骨の上が後ろへ倒れる",["scapula"],["jST"],["trap:l","serr:l"],"僧帽筋の下と前鋸筋の下が、下の角を引き寄せる。下の角は、肋骨に押しつけられる。"],
+       [1,"肩先の前が開く",["clavicle"],["jAC","jSC"],["trap:l"],"肩先が後ろへ引かれ、腕の骨の頭の上に、すき間ができる。"]],
 
   tFlex:[[.28,"首が前へ倒れる",["cervical"],["jFA"],["prev","scm"],"上から順に丸まる。まず、あごが胸に近づく。"],
          [.58,"胸の背骨が丸まる",["thoracic","ribs"],["jFA","jCV"],["ra","eo","io"],"お腹の筋肉が縮み、肋骨を骨盤へ近づける。"],
@@ -68,24 +72,24 @@ const CHAIN = {
   nExt:[[.35,"頭が後ろへ傾く",["skull","cervical"],["環椎後頭関節"],["subo"],"後頭下筋群が縮み、あごが上がる。"],
         [.75,"首の骨が反る",["cervical"],["jFA"],["es","trap:u"],"首の骨が、後ろ側で近づき合う。"],
         [1,"胸の背骨も少し反る",["thoracic"],["jFA"],["es"],"上のほうの胸椎が反ると、首だけに負担が集まらない。"]],
-  nSide:[[.5,"頭が横へ倒れる",["skull","cervical"],["jFA"],["scm","trap:u"],"倒す側の胸鎖乳突筋と僧帽筋の上が縮む。"],
+  nSide:[[.5,"頭が横へ倒れる",["skull","cervical"],["jFA"],["scm"],"倒す側の胸鎖乳突筋が縮む。"],
          [1,"首の骨は少し回る",["cervical"],["jFA"],["scm"],"首の骨は形の都合で、横に倒れながら少し回る。"]],
   nRot:[[.5,"一番上の2つの骨で回る",["skull","cervical"],["環軸関節"],["subo"],"首の1番目の骨が、2番目の骨を軸に回る。ここで約半分。"],
         [1,"下の首の骨が続く",["cervical","mastoid"],["jFA"],["scm!"],"向く側と反対の胸鎖乳突筋が縮み、残りの半分を回す。"]],
 
-  aFlex:[[.3,"腕の骨が前へ上がる",["humerus"],["jGH"],["delt:a","pec:u","ssp"],"三角筋の前と大胸筋の上が、腕を持ち上げる。棘上筋は骨の頭を受け皿に押さえる。"],
-         [.65,"肩甲骨が外へ回る",["scapula"],["jST","jAC"],["serr","trap:u","trap:l"],"受け皿が上を向く。腕が2動くごとに、肩甲骨が約1回る。"],
+  aFlex:[[.3,"腕の骨が前へ上がる",["humerus"],["jGH"],["delt:a","pec:u","biceps","ssp"],"三角筋の前と大胸筋の上が、腕を持ち上げる。棘上筋は骨の頭を受け皿に押さえる。"],
+         [.65,"肩甲骨が外へ回る",["scapula"],["jST","jAC"],["serr:l","trap:u","trap:l"],"受け皿が上を向く。腕が2動くごとに、肩甲骨が約1回る。"],
          [.85,"鎖骨が上がる",["clavicle"],["jSC","jAC"],["trap:u"],"鎖骨の外側が上がり、後ろへ回って、肩甲骨に場所を空ける。"],
          [1,"胸の背骨が反る",["thoracic"],["jFA"],["es"],"最後のひと伸び。ここが反らないと、腰を反って補う。"]],
   aExt:[[.6,"腕の骨が後ろへ動く",["humerus"],["jGH"],["delt:p","lats","triceps"],"三角筋の後ろと広背筋が、腕を後ろへ引く。"],
         [1,"肩甲骨が背骨へ寄る",["scapula","clavicle"],["jST","jSC"],["trap:m","rhMaj","rhMin"],"腕の骨だけでは後ろへ行ききれず、肩甲骨が寄って助ける。"]],
-  aAdd:[[.65,"腕の骨が内へ寄る",["humerus"],["jGH"],["pec","lats"],"大胸筋と広背筋が、前と後ろから腕を引き寄せる。"],
+  aAdd:[[.65,"腕の骨が内へ寄る",["humerus"],["jGH"],["pec","lats","triceps"],"大胸筋と広背筋が、前と後ろから腕を引き寄せる。"],
         [1,"肩甲骨が内へ戻る",["scapula"],["jST"],["rhMaj","rhMin","pmin"],"外へ回っていた肩甲骨が、元の向きへ戻る。"]],
   aAbd:[[.25,"腕の骨が横へ上がる",["humerus"],["jGH"],["ssp","delt:m"],"棘上筋が骨の頭を受け皿に押さえ、三角筋の真ん中が持ち上げる。"],
-        [.7,"肩甲骨が外へ回る",["scapula"],["jST","jAC"],["serr","trap:u","trap:l"],"30度を過ぎたころから、肩甲骨の回転が目立ってくる。"],
+        [.7,"肩甲骨が外へ回る",["scapula"],["jST","jAC"],["serr:l","trap:u","trap:l"],"30度を過ぎたころから、肩甲骨の回転が目立ってくる。"],
         [1,"鎖骨が上がりきる",["clavicle"],["jSC","jAC"],["trap:u"],"鎖骨も上がって後ろへ回る。腕の骨は外へひねられ、肩先にぶつからずに上がる。"]],
-  aHF:[[.45,"腕の骨が前へ閉じる",["humerus"],["jGH"],["pec","delt:a"],"大胸筋が、肩の高さの腕を胸の前へ引く。"],
-       [.8,"肩甲骨が外へ離れる",["scapula"],["jST"],["serr","pmin"],"肩甲骨が肋骨に沿って前へ回り、腕がさらに深く入る。"],
+  aHF:[[.45,"腕の骨が前へ閉じる",["humerus"],["jGH"],["pec","delt:a","subs","biceps"],"大胸筋が、肩の高さの腕を胸の前へ引く。"],
+       [.8,"肩甲骨が外へ離れる",["scapula"],["jST"],["serr"],"肩甲骨が肋骨に沿って前へ回り、腕がさらに深く入る。"],
        [1,"鎖骨が前へ動く",["clavicle"],["jSC","jAC"],[],"鎖骨の外側も、前へついていく。"]],
   aHE:[[.5,"腕の骨が後ろへ開く",["humerus"],["jGH"],["delt:p","isp","tmin"],"三角筋の後ろと、肩甲骨の背中側の筋肉が、腕を開く。"],
        [1,"肩甲骨が背骨へ寄る",["scapula","clavicle"],["jST","jSC"],["trap:m","rhMaj","rhMin"],"最後は肩甲骨が寄り、胸の前が伸びる。"]],
@@ -107,21 +111,21 @@ const CHAIN = {
   fPro:[[.6,"橈骨が尺骨を越える",["radius"],["jRU"],[],"尺骨を軸に、橈骨が回り込む。円回内筋（範囲外）などが働く。"],
         [1,"2本の骨が交差する",["radius","ulna","hand"],["jRU"],[],"手がついて回り、手のひらが下を向く。"]],
 
-  lExt:[[.55,"ももの骨が後ろへ動く",["femur"],["jHip"],["gmax","semiM","semiT","bf"],"大殿筋ともも裏の筋肉が、脚を後ろへ引く。股関節だけでは15度ほど。"],
+  lExt:[[.55,"ももの骨が後ろへ動く",["femur"],["jHip"],["gmax","gmed:p","semiM","semiT","bf"],"大殿筋ともも裏の筋肉が、脚を後ろへ引く。股関節だけでは15度ほど。"],
         [.8,"骨盤が前へ傾く",["ilium","sacrum"],["jHip","jSI"],["~iliacus","~rf"],"股関節の前が伸びきると、骨盤が引かれて前へ傾く。"],
         [1,"腰が少し反る",["lumbar"],["jFA"],["es"],"仙骨の傾きに合わせて、腰椎が反る。"]],
-  lAbd:[[.6,"ももの骨が横へ開く",["femur"],["jHip"],["gmed","gmin","tfl"],"中殿筋と小殿筋が、脚を真横へ引き上げる。"],
+  lAbd:[[.6,"ももの骨が横へ開く",["femur"],["jHip"],["gmed","gmin","tfl","gmax:u"],"中殿筋と小殿筋が、脚を真横へ引き上げる。"],
         [.85,"骨盤のその側が上がる",["ilium","sacrum"],["jHip","jSI"],["ql"],"脚が開ききると、骨盤ごと傾けて高さを足す。"],
         [1,"腰の骨が横に曲がる",["lumbar"],["jFA"],["ql","es"],"上がった骨盤に合わせて、腰椎が曲がる。"]],
-  lER:[[.6,"ももの骨が外へ回る",["femur"],["jHip"],["piri","gemS","obtI","gemI","quadF","obtE","gmax"],"お尻の奥の6つの小さな筋肉と大殿筋が、ももの骨を外へ回す。"],
+  lER:[[.6,"ももの骨が外へ回る",["femur"],["jHip"],["gmax","piri","gemS","obtI","gemI","quadF","obtE"],"お尻の奥の6つの小さな筋肉と大殿筋が、ももの骨を外へ回す。"],
        [1,"膝とつま先が外を向く",["patella","tibia","tarsals"],["jKnee","jAnk"],[],"膝から下は、ももの骨についていく。"]],
-  lFlex:[[.4,"ももの骨が前へ上がる",["femur"],["jHip"],["psoas","iliacus","rf","tfl"],"大腰筋と腸骨筋が、ももの骨を引き上げる。"],
+  lFlex:[[.4,"ももの骨が前へ上がる",["femur"],["jHip"],["psoas","iliacus","rf","tfl","gmed:a"],"大腰筋と腸骨筋が、ももの骨を引き上げる。"],
          [.65,"膝が曲がる",["tibia","patella"],["jKnee"],["semiM","semiT","bf"],"すねは重さでも曲がる。膝が曲がると、もも裏がゆるんで高く上がる。"],
          [.85,"骨盤が後ろへ倒れる",["ilium","sacrum"],["jHip","jSI"],["ra"],"股関節が深く曲がると、骨盤が引かれて後ろへ倒れる。"],
          [1,"腰が丸くなる",["lumbar"],["jFA"],["ra"],"骨盤に合わせて、腰椎の反りが減る。"]],
-  lAdd:[[.65,"ももの骨が内へ寄る",["femur"],["jHip"],["addM","pect"],"大内転筋と恥骨筋が、脚を真ん中へ引き寄せる。"],
+  lAdd:[[.65,"ももの骨が内へ寄る",["femur"],["jHip"],["addM","pect","gmax:l","quadF"],"大内転筋と恥骨筋が、脚を真ん中へ引き寄せる。"],
         [1,"骨盤が支える側へ動く",["ilium","sacrum"],["jHip","jSI"],["gmed!"],"反対の脚の中殿筋が、骨盤を水平に保つ。"]],
-  lIR:[[.6,"ももの骨が内へ回る",["femur"],["jHip"],["gmed","gmin","tfl"],"中殿筋と小殿筋の前のほうと、大腿筋膜張筋が、ももの骨を内へ回す。"],
+  lIR:[[.6,"ももの骨が内へ回る",["femur"],["jHip"],["gmed:a","gmin","tfl"],"中殿筋の前のほうと、小殿筋、大腿筋膜張筋が、ももの骨を内へ回す。"],
        [1,"膝とつま先が内を向く",["patella","tibia","tarsals"],["jKnee","jAnk"],[],"膝から下は、ももの骨についていく。"]],
   kFlex:[[.25,"すねがわずかに内へ回る",["tibia"],["jKnee"],["semiM","semiT"],"伸びきって固まった膝の鍵が、ここで外れる。膝窩筋（範囲外）も働く。"],
          [.75,"すねが後ろへ動く",["tibia","fibula"],["jKnee"],["semiM","semiT","bf"],"もも裏の3つの筋肉が、すねを後ろへ引く。"],
@@ -160,13 +164,13 @@ const PLANES = {
 };
 /* どの面の動きか。体をまっすぐにして、手のひらを前へ向けた姿勢で数える。X = いくつかの面が混ざる */
 const PLANE_OF = {}; for (const [k, l] of Object.entries({
-  S:"tFlex tExt pAnt pPost cFlex cExt nFlex nExt aFlex aExt wFlex wExt lExt lFlex kFlex kExt kPlan kDors",
+  S:"sAT sPT tFlex tExt pAnt pPost cFlex cExt nFlex nExt aFlex aExt wFlex wExt lExt lFlex kFlex kExt kPlan kDors",
   F:"sUp sDown sURot sDRot tSide pSide cSide nSide aAdd aAbd wRad wUln lAbd lAdd oSup oPro",
   H:"tRot pRot cRot nRot aHF aHE aIR aER fSup fPro lER lIR oAdd oAbd", X:"cTwist oInv oEv sAdd sAbd"})) for (const m of l.split(" ")) PLANE_OF[m] = k;
 /* 図の姿勢と、数えるときの姿勢が違う・分け方が割れるものは、面の問題に出さない */
-const NO_PLANE_QUIZ = new Set("sAdd sAbd sUp sDown sURot sDRot wRad wUln fSup fPro".split(" "));
+const NO_PLANE_QUIZ = new Set("sAdd sAbd sUp sDown sURot sDRot sAT sPT wRad wUln fSup fPro".split(" "));
 
-const PAIR = {}; for (const p of "sAdd sAbd,sUp sDown,sURot sDRot,tFlex tExt,pAnt pPost,cFlex cExt,nFlex nExt,aFlex aExt,aAdd aAbd,aHF aHE,aIR aER,wFlex wExt,wRad wUln,fSup fPro,lExt lFlex,lAbd lAdd,lER lIR,kFlex kExt,kPlan kDors,oSup oPro,oAdd oAbd,oInv oEv".split(",")) { const [a, b] = p.split(" "); PAIR[a] = b; PAIR[b] = a; }
+const PAIR = {}; for (const p of "sAdd sAbd,sUp sDown,sURot sDRot,sAT sPT,tFlex tExt,pAnt pPost,cFlex cExt,nFlex nExt,aFlex aExt,aAdd aAbd,aHF aHE,aIR aER,wFlex wExt,wRad wUln,fSup fPro,lExt lFlex,lAbd lAdd,lER lIR,kFlex kExt,kPlan kDors,oSup oPro,oAdd oAbd,oInv oEv".split(",")) { const [a, b] = p.split(" "); PAIR[a] = b; PAIR[b] = a; }
 
 /* まとめた呼び名（課題の書き方） */
 const TEAMS = [["ローテーターカフ", ["tmin","ssp","isp","subs"], "腕の骨の頭を、受け皿に押さえる4つ"], ["菱形筋", ["rhMaj","rhMin"], "肩甲骨を背骨へ引く2つ"], ["腸腰筋", ["psoas","iliacus"], "ももを引き上げる2つ"], ["大腿四頭筋", ["vInt","vMed","vLat","rf"], "膝を伸ばす4つ"], ["腓骨筋", ["perL","perB"], "足を外へ返す2つ"], ["腹斜筋", ["eo","io"], "体をひねる2つ"]];
@@ -176,6 +180,6 @@ const LISTS = {
   bones:[["骨格（前から）","clavicle humerus sternum ribs radius ulna pubis ischium femur patella tibia fibula tarsals metatarsals toes"],["脊柱（横から）","cervical thoracic lumbar sacrum coccyx"],["骨格（後ろから）","mastoid scapula ilium"]],
   muscles:[["肩・胸・背中","delt pec lats"],["ローテーターカフ","tmin ssp isp subs"],["肩甲骨を動かす","trap serr pmin"],["菱形筋","rhMaj rhMin"],["腕","biceps triceps"],["腸腰筋","psoas iliacus"],["お尻と股関節","gmax gmed gmin tfl piri obtI obtE gemS gemI quadF pect addM"],["大腿四頭筋","vInt vMed vLat rf"],["もも裏","semiM semiT bf"],["すね","tibA tibP"],["腓骨筋","perL perB"],["お腹と腰","ra"],["腹斜筋","eo io"],["お腹と腰の奥","tva ql es spi dia"],["首","prev subo scm"]],
   joints:[["課題の8つ","jCS jCV jSC jAC jSI jFA jGH jST"],["動きの課題に出てくる関節","jHip jKnee jAnk jSub jElb jRU jWr"]],
-  moves:[["3つの面","plH plS plF"],["01 肩甲骨","sAdd sAbd sUp sDown sURot sDRot"],["02 脊柱（体幹）","tFlex tExt tSide tRot"],["02 脊柱（骨盤）","pAnt pPost pSide pRot"],["03 胸郭","cSide cFlex cRot cExt cTwist"],["04 首","nFlex nExt nSide nRot"],["05 肩関節","aFlex aExt aAdd aAbd aHF aHE aIR aER"],["手首","wFlex wExt wRad wUln"],["前腕","fSup fPro"],["06 股関節","lExt lAbd lER lFlex lAdd lIR"],["07 膝関節","kFlex kExt"],["08 足関節","kPlan kDors"],["足部","oSup oPro oAdd oAbd oInv oEv"]],
+  moves:[["3つの面","plH plS plF"],["01 肩甲骨","sAdd sAbd sUp sDown sURot sDRot sAT sPT"],["02 脊柱（体幹）","tFlex tExt tSide tRot"],["02 脊柱（骨盤）","pAnt pPost pSide pRot"],["03 胸郭","cSide cFlex cRot cExt cTwist"],["04 首","nFlex nExt nSide nRot"],["05 肩関節","aFlex aExt aAdd aAbd aHF aHE aIR aER"],["手首","wFlex wExt wRad wUln"],["前腕","fSup fPro"],["06 股関節","lExt lAbd lER lFlex lAdd lIR"],["07 膝関節","kFlex kExt"],["08 足関節","kPlan kDors"],["足部","oSup oPro oAdd oAbd oInv oEv"]],
 };
 for (const k in LISTS) for (const g of LISTS[k]) g[1] = g[1].split(" ");
